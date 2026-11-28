@@ -80,12 +80,13 @@ fun rememberAppWallpaper(isDark: Boolean): AppWallpaper? {
     val context = LocalContext.current
     val userPath = if (isDark) theme.backgroundImageDark else theme.backgroundImageLight
     val blur = if (isDark) theme.backgroundImageDarkBlurring else theme.backgroundImageBlurring
-    // 默认壁纸的遮罩分析要用 Koin 里的 ImageLoader；Koin 未启动（如 Robolectric 测试）时视同没有默认壁纸
-    val koinReady = remember { GlobalContext.getOrNull() != null }
-    return remember(userPath, blur, theme.useEngineDefaultWallpaper, engine, isDark, koinReady) {
+    // 默认壁纸的遮罩分析要用 Koin 里的 ImageLoader；拿不到时（Koin 未启动，或测试只装了部分模块）
+    // 视同没有默认壁纸。正式 App 启动时一定注册了 ImageLoader。
+    val imageLoaderReady = remember { GlobalContext.getOrNull()?.getOrNull<ImageLoader>() != null }
+    return remember(userPath, blur, theme.useEngineDefaultWallpaper, engine, isDark, imageLoaderReady) {
         when {
             !userPath.isNullOrBlank() -> AppWallpaper(userPath, blur, isEngineDefault = false)
-            theme.useEngineDefaultWallpaper && koinReady ->
+            theme.useEngineDefaultWallpaper && imageLoaderReady ->
                 EngineWallpapers.uriOrNull(context, engine, isDark)
                     ?.let { AppWallpaper(it, blur, isEngineDefault = true) }
             else -> null
