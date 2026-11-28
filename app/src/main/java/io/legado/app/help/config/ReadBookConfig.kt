@@ -987,6 +987,18 @@ object ReadBookConfig {
         fun withCurBg(bgType: Int, bg: String): Config =
             ReadStyleResolver.withCurrentBackground(this, bgType, bg)
 
+        /** 套用配色预设：只换白天/夜间的背景与文字颜色（含随背景明暗走的状态栏图标），排版与 EInk 不动。 */
+        fun withPresetColors(preset: Config): Config = copy(
+            bgStr = preset.bgStr,
+            bgType = preset.bgType,
+            bgStrNight = preset.bgStrNight,
+            bgTypeNight = preset.bgTypeNight,
+            textColor = preset.textColor,
+            textColorNight = preset.textColorNight,
+            darkStatusIcon = preset.darkStatusIcon,
+            darkStatusIconNight = preset.darkStatusIconNight,
+        )
+
         /**
          * 复刻排版做"新样式"：把**背景整组**清回默认（背景图/背景色/背景透明度/状态栏明暗
          * ⇒ 纯色、默认底色），名字清空留给用户起；其余（字体、字号、间距、标题、页眉页脚、

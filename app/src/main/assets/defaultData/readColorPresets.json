@@ -1,0 +1,102 @@
+[
+  {
+    "name": "苹果图书·白",
+    "bgStr": "#FAFBFA", "bgType": 0, "textColor": "#000000", "darkStatusIcon": true,
+    "bgStrNight": "#121212", "bgTypeNight": 0, "textColorNight": "#B1B1B1", "darkStatusIconNight": false
+  },
+  {
+    "name": "苹果图书·棕褐",
+    "bgStr": "#FAF4E8", "bgType": 0, "textColor": "#5F3E21", "darkStatusIcon": true,
+    "bgStrNight": "#121212", "bgTypeNight": 0, "textColorNight": "#B1B1B1", "darkStatusIconNight": false
+  },
+  {
+    "name": "苹果图书·灰",
+    "bgStr": "#5A5A5C", "bgType": 0, "textColor": "#FFFFFF", "darkStatusIcon": false,
+    "bgStrNight": "#121212", "bgTypeNight": 0, "textColorNight": "#B1B1B1", "darkStatusIconNight": false
+  },
+  {
+    "name": "苹果图书·平静",
+    "bgStr": "#EDE9E0", "bgType": 0, "textColor": "#262626", "darkStatusIcon": true,
+    "bgStrNight": "#18191B", "bgTypeNight": 0, "textColorNight": "#A9A9A9", "darkStatusIconNight": false
+  },
+  {
+    "name": "苹果图书·聚焦",
+    "bgStr": "#F8F7F4", "bgType": 0, "textColor": "#222222", "darkStatusIcon": true,
+    "bgStrNight": "#18191B", "bgTypeNight": 0, "textColorNight": "#A9A9A9", "darkStatusIconNight": false
+  },
+  {
+    "name": "Kindle·白",
+    "bgStr": "#FFFFFF", "bgType": 0, "textColor": "#232323", "darkStatusIcon": true,
+    "bgStrNight": "#121212", "bgTypeNight": 0, "textColorNight": "#A5A5A5", "darkStatusIconNight": false
+  },
+  {
+    "name": "Kindle·棕褐",
+    "bgStr": "#E7DEC7", "bgType": 0, "textColor": "#5D4332", "darkStatusIcon": true,
+    "bgStrNight": "#121212", "bgTypeNight": 0, "textColorNight": "#A5A5A5", "darkStatusIconNight": false
+  },
+  {
+    "name": "Kindle·薄荷",
+    "bgStr": "#C5E6CE", "bgType": 0, "textColor": "#3B4C44", "darkStatusIcon": true,
+    "bgStrNight": "#121212", "bgTypeNight": 0, "textColorNight": "#A5A5A5", "darkStatusIconNight": false
+  },
+  {
+    "name": "墨水屏模拟",
+    "bgStr": "#E5E5E0", "bgType": 0, "textColor": "#2D2D2B", "darkStatusIcon": true,
+    "bgStrNight": "#18191B", "bgTypeNight": 0, "textColorNight": "#A9A9A9", "darkStatusIconNight": false
+  },
+  {
+    "name": "Kobo·棕褐",
+    "bgStr": "#EAE4D3", "bgType": 0, "textColor": "#453D2D", "darkStatusIcon": true,
+    "bgStrNight": "#000000", "bgTypeNight": 0, "textColorNight": "#BBBABB", "darkStatusIconNight": false
+  },
+  {
+    "name": "Kobo·青",
+    "bgStr": "#E5F6F9", "bgType": 0, "textColor": "#001015", "darkStatusIcon": true,
+    "bgStrNight": "#000000", "bgTypeNight": 0, "textColorNight": "#BBBABB", "darkStatusIconNight": false
+  },
+  {
+    "name": "多看·羊皮纸",
+    "bgStr": "#E3D5B8", "bgType": 0, "textColor": "#382A1E", "darkStatusIcon": true,
+    "bgStrNight": "#18191B", "bgTypeNight": 0, "textColorNight": "#A9A9A9", "darkStatusIconNight": false
+  },
+  {
+    "name": "多看·青瓷",
+    "bgStr": "#D2E2D6", "bgType": 0, "textColor": "#24332A", "darkStatusIcon": true,
+    "bgStrNight": "#18191B", "bgTypeNight": 0, "textColorNight": "#A9A9A9", "darkStatusIconNight": false
+  },
+  {
+    "name": "Pocket·棕褐",
+    "bgStr": "#F4ECD8", "bgType": 0, "textColor": "#5B4636", "darkStatusIcon": true,
+    "bgStrNight": "#18191B", "bgTypeNight": 0, "textColorNight": "#ADADAD", "darkStatusIconNight": false
+  },
+  {
+    "name": "微信读书·青绿",
+    "bgStr": "#C0EDC6", "bgType": 0, "textColor": "#0B0B0B", "darkStatusIcon": true,
+    "bgStrNight": "#18191B", "bgTypeNight": 0, "textColorNight": "#ADADAD", "darkStatusIconNight": false
+  },
+  {
+    "name": "微信读书·米黄",
+    "bgStr": "#F5EFD9", "bgType": 0, "textColor": "#3E3422", "darkStatusIcon": true,
+    "bgStrNight": "#18191B", "bgTypeNight": 0, "textColorNight": "#ADADAD", "darkStatusIconNight": false
+  },
+  {
+    "name": "豆沙绿",
+    "bgStr": "#C7EDCC", "bgType": 0, "textColor": "#2F3B30", "darkStatusIcon": true,
+    "bgStrNight": "#18191B", "bgTypeNight": 0, "textColorNight": "#ADADAD", "darkStatusIconNight": false
+  },
+  {
+    "name": "莫兰迪灰豆绿",
+    "bgStr": "#DCE4DC", "bgType": 0, "textColor": "#2F3630", "darkStatusIcon": true,
+    "bgStrNight": "#18191B", "bgTypeNight": 0, "textColorNight": "#A9A9A9", "darkStatusIconNight": false
+  },
+  {
+    "name": "羊皮纸纹理",
+    "bgStr": "羊皮纸2.jpg", "bgType": 1, "textColor": "#4A3B28", "darkStatusIcon": true,
+    "bgStrNight": "#18191B", "bgTypeNight": 0, "textColorNight": "#ADADAD", "darkStatusIconNight": false
+  },
+  {
+    "name": "深夜可可",
+    "bgStr": "#1C1816", "bgType": 0, "textColor": "#A89B8C", "darkStatusIcon": false,
+    "bgStrNight": "#1C1816", "bgTypeNight": 0, "textColorNight": "#A89B8C", "darkStatusIconNight": false
+  }
+]

@@ -26,6 +26,7 @@ class DefaultAssetPathsTest {
     fun bundledDefaultsLoadWithoutHostFilesystemSeparators() {
         assertTrue(DefaultData.httpTTS.isNotEmpty())
         assertTrue(DefaultData.readConfigs.isNotEmpty())
+        assertTrue(DefaultData.readColorPresets.isNotEmpty())
         assertTrue(DefaultData.txtTocRules.isNotEmpty())
         assertTrue(DefaultData.themeConfigs.isNotEmpty())
         assertTrue(DefaultData.rssSources.isEmpty())

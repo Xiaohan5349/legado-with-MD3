@@ -222,7 +222,7 @@ fun BgTextConfigSheet(
         },
     )
 
-    val presets = DefaultData.readConfigs
+    val presets = DefaultData.readColorPresets
     AppAlertDialog(
         show = showPresetDialog,
         onDismissRequest = { showPresetDialog = false },

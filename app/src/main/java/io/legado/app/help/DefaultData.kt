@@ -76,6 +76,16 @@ object DefaultData {
             ?: emptyList()
     }
 
+    /** 阅读界面「恢复预设」里的配色方案：只取其中的背景与文字颜色。 */
+    val readColorPresets: List<ReadBookConfig.Config> by lazy {
+        val json = String(
+            appCtx.assets.open("defaultData/readColorPresets.json")
+                .readBytes()
+        )
+        GSON.fromJsonArray<ReadBookConfig.Config>(json).getOrNull()
+            ?: emptyList()
+    }
+
     val txtTocRules: List<TxtTocRule> by lazy {
         val json = String(
             appCtx.assets.open("defaultData/txtTocRule.json")

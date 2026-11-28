@@ -17,7 +17,6 @@ import io.legado.app.help.DefaultData
 import io.legado.app.help.config.AppConfigStore
 import io.legado.app.help.config.ReadBookConfig
 import io.legado.app.utils.GSON
-import io.legado.app.utils.fromJsonObject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -90,10 +89,8 @@ class ReadBookStyleConfigRepository(
     }
 
     override fun applyPreset(index: Int): Boolean {
-        val preset = DefaultData.readConfigs.getOrNull(index) ?: return false
-        val copy = GSON.fromJsonObject<ReadBookConfig.Config>(GSON.toJson(preset)).getOrNull()
-            ?: return false
-        ReadBookConfig.durConfig = copy
+        val preset = DefaultData.readColorPresets.getOrNull(index) ?: return false
+        mutateCurrentStyle { it.withPresetColors(preset) }
         save()
         return true
     }
