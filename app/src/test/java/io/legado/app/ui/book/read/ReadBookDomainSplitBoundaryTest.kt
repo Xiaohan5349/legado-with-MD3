@@ -117,7 +117,12 @@ class ReadBookDomainSplitBoundaryTest {
      * 行数只作粗棘轮：散落在 VM 的域内状态比总行数更能说明边界是否干净，各域另受
      * `域状态不回流进 ReadBookViewModel` 守卫约束。
      *
-     * 当前上限 2770：高亮规则支持白天/夜间两套颜色，`buildSheetConfig()` 投影表新增
+     * 当前上限 2776：由 2770 放宽 6 行，全是新增「书源失败恢复」的接线，实现已摘进
+     * `ReadBookLoadDelegate`（`dismissSourceFailure` / `retrySourceFailure`，按失败阶段决定
+     * 重载本章还是重新开书），VM 只剩：三个意图分支一行转发（打开登录、关闭、重试，+3）、
+     * Host 的 `hideSourceFailure` 立即收起弹窗（+2 含空行，`_uiState` 只有 VM 能碰，不立即收起
+     * 要等 250ms 的会话同步）与 `syncFromReadBook` 投影表加 `sourceFailure`（+1，一个字段一行）。
+     * 回溯（上一档 2770）：高亮规则支持白天/夜间两套颜色，`buildSheetConfig()` 投影表新增
      * 规则弹层预览用的日/夜阅读底色两行（+2，派生值在
      * `ReadBookConfig.previewBackgroundColor`，一个字段一行没有逻辑可摘）与一行说明（+1）。
      * 回溯（上一档 2768）：朗读进度初值的快照捕获与身份组装已归还 `ReadAloudDelegate`，
@@ -181,14 +186,14 @@ class ReadBookDomainSplitBoundaryTest {
      * （TocViewModel 自持 flow）。
      */
     @Test
-    fun `ReadBookViewModel 不超过 2770 行`() {
+    fun `ReadBookViewModel 不超过 2776 行`() {
         val lineCount = mainSourceFile("io/legado/app/ui/book/read/ReadBookViewModel.kt")
             .readLines().size
         assertTrue(
-            "ReadBookViewModel 涨到了 $lineCount 行，超过上限 2770。\n" +
+            "ReadBookViewModel 涨到了 $lineCount 行，超过上限 2776。\n" +
                 "新功能请摘成 io/legado/app/ui/book/read/ 下的 XxxDelegate，" +
                 "并在本测试的 DOMAINS 里加一条边界。",
-            lineCount <= 2770,
+            lineCount <= 2776,
         )
     }
 

@@ -6,6 +6,13 @@ import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookChapter
 import io.legado.app.data.entities.SearchBook
 import io.legado.app.data.repository.SearchRepository
+import io.legado.app.data.repository.classifySourceFailure
+import io.legado.app.domain.gateway.SourceHealthGateway
+import io.legado.app.domain.usecase.PreviewBookSourceUseCase
+import io.legado.app.feature.booksource.SourcePreviewUiState
+import kotlinx.collections.immutable.toImmutableMap
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.currentCoroutineContext
 import io.legado.app.domain.gateway.ChangeSourceSettingsGateway
 import io.legado.app.domain.model.settings.ChangeSourceSettings
 import io.legado.app.domain.usecase.ChangeSourceSearchEvent
@@ -29,7 +36,15 @@ class ChangeChapterSourceViewModel(
     private val getChapterContentUseCase: GetChapterContentUseCase,
     private val searchRepository: SearchRepository,
     private val changeSourceSettingsGateway: ChangeSourceSettingsGateway,
+    private val sourceHealthGateway: SourceHealthGateway,
+    private val previewUseCase: PreviewBookSourceUseCase,
 ) : ViewModel() {
+
+    private var previewJob: Job? = null
+    private var previewCandidate: SearchBook? = null
+    private var selectedSource: SearchBook? = null
+    private var failedChapter: BookChapter? = null
+    private var sourceLoadJob: Job? = null
 
     private val initialSettings = changeSourceSettingsGateway.currentSettings
     private val _uiState = MutableStateFlow(
@@ -59,6 +74,11 @@ class ChangeChapterSourceViewModel(
     private val searchScope = SearchScope(initialSettings.searchScope)
 
     init {
+        viewModelScope.launch {
+            sourceHealthGateway.observeAll().collect { health ->
+                _uiState.update { it.copy(sourceHealth = health.toImmutableMap()) }
+            }
+        }
         // Load initial scope state
         _uiState.update {
             it.copy(
@@ -96,6 +116,10 @@ class ChangeChapterSourceViewModel(
     }
 
     fun initData(book: Book, chapterIndex: Int, chapterTitle: String) {
+        sourceLoadJob?.cancel()
+        previewJob?.cancel()
+        selectedSource = null
+        failedChapter = null
         this.oldBook = book
         this.chapterIndex = chapterIndex
         this.chapterTitle = chapterTitle
@@ -106,6 +130,10 @@ class ChangeChapterSourceViewModel(
                 isLoadingToc = false,
                 currentTocIndex = -1,
                 selectedSourceName = "",
+                failure = null,
+                preview = null,
+                failureSourceUrl = null,
+                canLoginSource = false,
             )
         }
         if (searchJob?.isActive != true) {
@@ -143,6 +171,20 @@ class ChangeChapterSourceViewModel(
 
     fun onIntent(intent: ChangeChapterSourceIntent) {
         when (intent) {
+            is ChangeChapterSourceIntent.PreviewSource -> {
+                previewCandidate = intent.book
+                previewSource()
+            }
+            ChangeChapterSourceIntent.RetryPreview -> previewSource()
+            ChangeChapterSourceIntent.DismissPreview -> {
+                previewJob?.cancel()
+                _uiState.update { it.copy(preview = null) }
+            }
+            ChangeChapterSourceIntent.DismissFailure -> _uiState.update { it.copy(failure = null) }
+            ChangeChapterSourceIntent.RetryFailure -> {
+                _uiState.update { it.copy(failure = null) }
+                failedChapter?.let { selectChapter(it) } ?: selectedSource?.let { selectSource(it) }
+            }
             is ChangeChapterSourceIntent.UpdateQuery -> {
                 screenKey = intent.query.trim()
                 _uiState.update { it.copy(searchQuery = intent.query) }
@@ -166,6 +208,7 @@ class ChangeChapterSourceViewModel(
             }
 
             is ChangeChapterSourceIntent.BackFromToc -> {
+                sourceLoadJob?.cancel()
                 _uiState.update {
                     it.copy(
                         showToc = false,
@@ -348,6 +391,8 @@ class ChangeChapterSourceViewModel(
 
     fun dispose() {
         stopSearch()
+        previewJob?.cancel()
+        sourceLoadJob?.cancel()
     }
 
     private fun refreshResults() {
@@ -401,6 +446,9 @@ class ChangeChapterSourceViewModel(
     }
 
     private fun selectSource(searchBook: SearchBook) {
+        sourceLoadJob?.cancel()
+        selectedSource = searchBook
+        failedChapter = null
         val book = searchBook.toBook()
         _uiState.update {
             it.copy(
@@ -408,11 +456,13 @@ class ChangeChapterSourceViewModel(
                 selectedSourceName = searchBook.originName,
                 isLoadingToc = true,
                 currentTocIndex = -1,
+                canLoginSource = false,
+                failure = null,
             )
         }
-        viewModelScope.launch {
+        sourceLoadJob = viewModelScope.launch {
             try {
-                val (toc, _) = withContext(Dispatchers.IO) {
+                val (toc, source) = withContext(Dispatchers.IO) {
                     getChapterContentUseCase.getToc(book)
                 }
                 val currentTocIndex = getChapterContentUseCase.getDurChapterIndex(
@@ -426,29 +476,36 @@ class ChangeChapterSourceViewModel(
                         tocItems = toc.toImmutableList(),
                         isLoadingToc = false,
                         currentTocIndex = currentTocIndex,
+                        canLoginSource = !source.loginUrl.isNullOrBlank(),
                     )
                 }
-            } catch (_: Exception) {
+            } catch (error: Exception) {
+                currentCoroutineContext().ensureActive()
+                val canLogin = withContext(Dispatchers.IO) {
+                    !searchRepository.getBookSource(searchBook.origin)?.loginUrl.isNullOrBlank()
+                }
                 _uiState.update {
                     it.copy(
                         showToc = false,
                         isLoadingToc = false,
                         currentTocIndex = -1,
+                        failure = classifySourceFailure(error),
+                        failureSourceUrl = searchBook.origin,
+                        canLoginSource = canLogin,
                     )
                 }
-                _effects.tryEmit(ChangeChapterSourceEffect.ShowToast("获取目录失败"))
             }
         }
     }
 
     private fun selectChapter(chapter: BookChapter) {
-        val book = oldBook ?: return
-        val selectedSearchBook = _uiState.value.searchResults.find {
-            it.originName == _uiState.value.selectedSourceName
-        } ?: return
+        if (oldBook == null) return
+        val selectedSearchBook = selectedSource ?: return
+        failedChapter = chapter
+        sourceLoadJob?.cancel()
 
         _uiState.update { it.copy(isLoadingToc = true) }
-        viewModelScope.launch {
+        sourceLoadJob = viewModelScope.launch {
             try {
                 val searchBook = selectedSearchBook.toBook()
                 val toc = _uiState.value.tocItems
@@ -460,12 +517,27 @@ class ChangeChapterSourceViewModel(
                 _effects.tryEmit(ChangeChapterSourceEffect.ReplaceContent(content))
                 _effects.tryEmit(ChangeChapterSourceEffect.Dismiss)
             } catch (e: Exception) {
-                _uiState.update { it.copy(isLoadingToc = false) }
-                _effects.tryEmit(
-                    ChangeChapterSourceEffect.ShowToast(
-                        e.localizedMessage ?: "获取正文出错"
-                    )
-                )
+                currentCoroutineContext().ensureActive()
+                _uiState.update { it.copy(isLoadingToc = false, failure = classifySourceFailure(e), failureSourceUrl = selectedSearchBook.origin) }
+            }
+        }
+    }
+
+    private fun previewSource() {
+        val current = oldBook?.copy(durChapterIndex = chapterIndex, durChapterTitle = chapterTitle) ?: return
+        val candidate = previewCandidate?.toBook() ?: return
+        stopSearch()
+        previewJob?.cancel()
+        _uiState.update { it.copy(preview = SourcePreviewUiState(candidate.origin, candidate.bookUrl)) }
+        previewJob = viewModelScope.launch {
+            try {
+                val canLogin = withContext(Dispatchers.IO) { !searchRepository.getBookSource(candidate.origin)?.loginUrl.isNullOrBlank() }
+                _uiState.update { it.copy(preview = it.preview?.copy(canLogin = canLogin)) }
+                val result = withContext(Dispatchers.IO) { previewUseCase.execute(current, candidate) }
+                _uiState.update { it.copy(preview = it.preview?.copy(isLoading = false, preview = result)) }
+            } catch (error: Exception) {
+                currentCoroutineContext().ensureActive()
+                _uiState.update { it.copy(preview = it.preview?.copy(isLoading = false, failure = classifySourceFailure(error))) }
             }
         }
     }

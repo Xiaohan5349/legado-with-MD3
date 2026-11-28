@@ -37,6 +37,7 @@ import kotlin.coroutines.coroutineContext
 class BookSourceCheckRepository(
     private val bookSourceRepository: BookSourceRepository,
     private val settingsGateway: CheckSourceSettingsGateway,
+    private val healthGateway: io.legado.app.domain.gateway.SourceHealthGateway,
 ) : BookSourceCheckGateway {
     private val _state = MutableStateFlow(BookSourceCheckState())
     override val state = _state.asStateFlow()
@@ -135,6 +136,11 @@ class BookSourceCheckRepository(
         }
         val saveResult = runCatching { bookSourceRepository.updateCheckResult(source) }
         coroutineContext.ensureActive()
+        healthGateway.record(
+            sourceId,
+            System.currentTimeMillis() - startedAt,
+            result.exceptionOrNull()?.let { classifySourceFailure(it).kind },
+        )
         when {
             result.isFailure -> updateResult(
                 sourceId,

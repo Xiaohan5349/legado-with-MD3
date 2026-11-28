@@ -18,6 +18,9 @@ import io.legado.app.data.repository.BookSourceRepository
 import io.legado.app.data.repository.UploadRepository
 import io.legado.app.domain.gateway.BookSourceCheckFailure
 import io.legado.app.domain.gateway.BookSourceCheckGateway
+import io.legado.app.domain.gateway.SourceHealthGateway
+import io.legado.app.domain.model.SourceFailureKind
+import io.legado.app.feature.booksource.messageRes
 import io.legado.app.domain.gateway.BookSourceCheckResult
 import io.legado.app.domain.gateway.BookSourceCheckStatus
 import io.legado.app.domain.gateway.CheckSourceSettings
@@ -60,6 +63,7 @@ class BookSourceViewModel(
     private val otherSettingsGateway: OtherSettingsGateway,
     private val checkGateway: BookSourceCheckGateway,
     private val checkSettingsGateway: CheckSourceSettingsGateway,
+    private val healthGateway: SourceHealthGateway,
 ) : ViewModel() {
     companion object {
         const val FILTER_ENABLED = "@enabled"
@@ -217,11 +221,19 @@ class BookSourceViewModel(
         importState,
         checkGateway.state,
         checkSettingsGateway.settings,
-    ) { state, importing, check, settings ->
+        healthGateway.observeAll(),
+    ) { state, importing, check, settings, health ->
         state.copy(
             items = state.items.map { item ->
                 item.copy(
-                    checkMessage = check.results[item.id]?.displayMessage(application)
+                    checkMessage = check.results[item.id]?.let { result ->
+                        if (result.status == BookSourceCheckStatus.Failed && result.failure == BookSourceCheckFailure.CheckFailed) {
+                            if (health[item.id]?.failureKind != null) null
+                            else application.getString(SourceFailureKind.Unknown.messageRes())
+                        } else result.displayMessage(application)
+                    },
+                    health = health[item.id],
+                    checkDetail = check.results[item.id]?.detail,
                 )
             }
                 .toImmutableList(),

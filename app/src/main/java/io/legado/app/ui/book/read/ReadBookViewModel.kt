@@ -481,6 +481,8 @@ class ReadBookViewModel(
              * 已有持久化决定时自动处理，否则暂存候选记录并弹出确认框。
              */
             override suspend fun checkReadRecordAlias(book: Book) = readRecordAliasDelegate.check(book)
+
+            override fun hideSourceFailure() = _uiState.update { it.copy(sourceFailure = null) }
         },
         bookRepository = bookRepository,
         bookSourceRepository = bookSourceRepository,
@@ -1062,6 +1064,9 @@ class ReadBookViewModel(
                     _effects.tryEmit(ReadBookEffect.ShowLogin(sourceUrl))
                 }
             }
+            is ReadBookIntent.OpenSourceLoginByUrl -> _effects.tryEmit(ReadBookEffect.ShowLogin(intent.sourceUrl))
+            ReadBookIntent.DismissSourceFailure -> loadDelegate.dismissSourceFailure()
+            ReadBookIntent.RetrySourceFailure -> loadDelegate.retrySourceFailure(_uiState.value.sourceFailure, ::refreshCurrentChapter)
             is ReadBookIntent.PayAction -> showPayDialog()
             is ReadBookIntent.ConfirmPayAction -> confirmPayAction()
             is ReadBookIntent.DisableSource -> disableSource()
@@ -2099,6 +2104,7 @@ class ReadBookViewModel(
             durChapterPos = ReadBook.durChapterPos,
             isLocalBook = ReadBook.isLocalBook,
             msg = ReadBook.msg,
+            sourceFailure = readerSession.state.value.sourceFailure,
             readAloudDetachReminderEnabled = ReadBookConfig.readAloudDetachReminderEnabled,
             replaceRuleEnabled = book?.getUseReplaceRule(
                 otherSettingsGateway.currentSettings.replaceEnableDefault

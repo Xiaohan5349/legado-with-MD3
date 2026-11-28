@@ -13,7 +13,9 @@ import io.legado.app.data.repository.ReadSettingsRepository
 import io.legado.app.domain.gateway.BackupSettingsGateway
 import io.legado.app.domain.gateway.ChangeSourceSettingsGateway
 import io.legado.app.domain.gateway.DownloadCacheSettingsGateway
+import io.legado.app.domain.model.ReaderSourceFailure
 import io.legado.app.domain.model.ReadingProgress
+import io.legado.app.domain.model.SourceFailureStage
 import io.legado.app.domain.usecase.ChangeBookSourceUseCase
 import io.legado.app.domain.usecase.GetReadingProgressUseCase
 import io.legado.app.domain.usecase.UploadReadingProgressUseCase
@@ -44,6 +46,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onEmpty
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.FileNotFoundException
 import kotlin.coroutines.coroutineContext
@@ -93,6 +96,9 @@ class ReadBookLoadDelegate(
         fun openChapter(index: Int, durChapterPos: Int)
 
         suspend fun checkReadRecordAlias(book: Book)
+
+        /** 立即收起书源失败弹窗；不等 ReaderSession 那次 250ms 的同步。 */
+        fun hideSourceFailure()
     }
 
     private var changeSourceCoroutine: Coroutine<*>? = null
@@ -238,6 +244,7 @@ class ReadBookLoadDelegate(
             return true
         } catch (e: Throwable) {
             coroutineContext.ensureActive()
+            ReadBook.reportSourceFailure(book.bookUrl, book.durChapterIndex, e, io.legado.app.domain.model.SourceFailureStage.BookInfo)
             ReadBook.upMsg("详情页出错: ${e.localizedMessage}")
             return false
         }
@@ -294,6 +301,7 @@ class ReadBookLoadDelegate(
                         return true
                     }.onFailure {
                         coroutineContext.ensureActive()
+                        ReadBook.reportSourceFailure(book.bookUrl, book.durChapterIndex, it, io.legado.app.domain.model.SourceFailureStage.TableOfContents)
                         ReadBook.upMsg(context.getString(R.string.error_load_toc))
                         return false
                     }
@@ -353,6 +361,22 @@ class ReadBookLoadDelegate(
         durChapterTime = durChapterTime,
         durChapterTitle = durChapterTitle
     )
+
+    /** 书源失败弹窗「关闭」：清掉 [ReadBook] 里本章的失败记录并收起弹窗。 */
+    fun dismissSourceFailure() {
+        ReadBook.clearSourceFailure()
+        host.hideSourceFailure()
+    }
+
+    /** 书源失败弹窗「重试」：正文失败只重载本章；详情页、目录失败重新开书。 */
+    fun retrySourceFailure(failure: ReaderSourceFailure?, refreshCurrentChapter: () -> Unit) {
+        dismissSourceFailure()
+        if (failure?.stage == SourceFailureStage.Content) {
+            refreshCurrentChapter()
+        } else {
+            ReadBook.book?.let { book -> scope.launch(Dispatchers.IO) { initBook(book) } }
+        }
+    }
 
     fun changeTo(book: Book, toc: List<BookChapter>) {
         changeSourceCoroutine?.cancel()

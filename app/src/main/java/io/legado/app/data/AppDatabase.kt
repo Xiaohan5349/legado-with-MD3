@@ -24,6 +24,7 @@ import io.legado.app.data.dao.BookKnowledgeDao
 import io.legado.app.data.dao.BookMarkingDao
 import io.legado.app.data.dao.BookSeriesDao
 import io.legado.app.data.dao.BookSourceDao
+import io.legado.app.data.dao.BookSourceHealthDao
 import io.legado.app.data.dao.BookmarkDao
 import io.legado.app.data.dao.CacheDao
 import io.legado.app.data.dao.BookCastMemoryDao
@@ -85,6 +86,7 @@ import io.legado.app.data.entities.ReadAloudAudioDownload
 import io.legado.app.data.entities.BookOutlineNode
 import io.legado.app.data.entities.BookSeries
 import io.legado.app.data.entities.BookSource
+import io.legado.app.data.entities.BookSourceHealth
 import io.legado.app.data.entities.BookSourcePart
 import io.legado.app.data.entities.BookVoiceBindingEntity
 import io.legado.app.data.entities.Bookmark
@@ -138,9 +140,9 @@ val appDb by lazy {
 }
 
 @Database(
-    version = 137,
+    version = 138,
     exportSchema = true,
-    entities = [Book::class, BookSeries::class, BookGroup::class, BookSource::class, BookChapter::class,
+    entities = [Book::class, BookSeries::class, BookGroup::class, BookSource::class, BookSourceHealth::class, BookChapter::class,
         ReplaceRule::class, SearchBook::class, SearchKeyword::class, Cookie::class,
         RssSource::class, Bookmark::class, RssArticle::class,
         RssReadRecord::class, ReadRecordDetail::class, ReadRecordSession::class,
@@ -294,6 +296,7 @@ val appDb by lazy {
         // 新增 book_series 表：折叠收纳系列的独立封面（系列归属仍在 books.seriesId）。
         // 纯建表，AutoMigration 可以处理。
         AutoMigration(from = 136, to = 137),
+        AutoMigration(from = 137, to = 138),
     ]
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -302,6 +305,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract val bookSeriesDao: BookSeriesDao
     abstract val bookGroupDao: BookGroupDao
     abstract val bookSourceDao: BookSourceDao
+    abstract val bookSourceHealthDao: BookSourceHealthDao
     abstract val bookChapterDao: BookChapterDao
     abstract val bookContentProcessDao: BookContentProcessDao
     abstract val bookKnowledgeDao: BookKnowledgeDao

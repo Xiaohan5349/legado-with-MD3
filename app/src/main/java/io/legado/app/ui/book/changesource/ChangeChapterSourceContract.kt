@@ -6,6 +6,11 @@ import io.legado.app.data.entities.BookSourcePart
 import io.legado.app.data.entities.SearchBook
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.ImmutableMap
+import kotlinx.collections.immutable.persistentMapOf
+import io.legado.app.domain.model.SourceHealth
+import io.legado.app.domain.model.SourceFailure
+import io.legado.app.feature.booksource.SourcePreviewUiState
 
 @Immutable
 data class ChangeChapterSourceUiState(
@@ -36,6 +41,11 @@ data class ChangeChapterSourceUiState(
     val enabledSources: ImmutableList<BookSourcePart> = persistentListOf(),
     // Source book map (for score flow)
     val bookMap: Map<String, SearchBook> = emptyMap(),
+    val sourceHealth: ImmutableMap<String, SourceHealth> = persistentMapOf(),
+    val preview: SourcePreviewUiState? = null,
+    val failure: SourceFailure? = null,
+    val failureSourceUrl: String? = null,
+    val canLoginSource: Boolean = false,
 )
 
 @Immutable
@@ -47,6 +57,11 @@ data class ScopeUiState(
 )
 
 sealed interface ChangeChapterSourceIntent {
+    data class PreviewSource(val book: SearchBook) : ChangeChapterSourceIntent
+    data object RetryPreview : ChangeChapterSourceIntent
+    data object DismissPreview : ChangeChapterSourceIntent
+    data object RetryFailure : ChangeChapterSourceIntent
+    data object DismissFailure : ChangeChapterSourceIntent
     // Search
     data class UpdateQuery(val query: String) : ChangeChapterSourceIntent
     data object StartStopSearch : ChangeChapterSourceIntent

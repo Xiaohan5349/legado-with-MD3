@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_health_unchecked">尚无健康校验记录</string>
+    <string name="source_health_checked">最近校验：%1$s · 用时 %2$d 毫秒</string>
+    <string name="source_health_success">最近校验成功：%1$s</string>
+    <string name="source_health_no_success">暂无校验成功记录</string>
+    <string name="source_failure_title">书源内容加载失败</string>
+    <string name="source_failure_login">书源要求登录，或登录状态已失效。请登录后重试。</string>
+    <string name="source_failure_verification">网站要求完成验证。如书源提供登录页，可前往完成验证后重试。</string>
+    <string name="source_failure_timeout">书源响应超时。请检查网络、稍后重试，或切换其他书源。</string>
+    <string name="source_failure_network">无法连接书源。请检查网络连接和书源地址后重试。</string>
+    <string name="source_failure_rate_limited">网站限制了请求频率。请稍后重试，或切换其他书源。</string>
+    <string name="source_failure_access_denied">网站拒绝访问，可能存在访问限制。可切换书源或检查规则。</string>
+    <string name="source_failure_not_found">请求的页面不存在。请刷新目录，或切换其他书源。</string>
+    <string name="source_failure_empty">未提取到正文或目录。请检查书源规则，或切换其他书源。</string>
+    <string name="source_failure_rule">书源规则执行失败。请检查或更新规则，或切换其他书源。</string>
+    <string name="source_failure_certificate">安全连接失败。请检查设备日期和书源地址，不建议关闭证书校验。</string>
+    <string name="source_failure_unknown">加载失败。可重试或切换书源，具体原因可在详情中查看。</string>
+    <string name="source_preview_title">换源前预览</string>
+    <string name="source_preview_action">预览章节与正文</string>
+    <string name="source_preview_chapter">共 %1$d 章 · 目标章节：%2$s</string>
+    <string name="source_preview_exact">章节标题与当前章节一致。</string>
+    <string name="source_preview_estimated">这是估算匹配的章节，请核对标题与正文后再换源。</string>
+    <string name="source_preview_characters">取样章节：%1$d 字</string>
+    <string name="source_preview_short">正文取样偏短，可能存在内容不完整的情况。</string>
+    <string name="source_preview_suspicious">取样中出现疑似验证提示或异常字符，请核对下方正文片段。</string>
+    <string name="source_preview_not_text">此书籍类型不进行文字正文质量判断。</string>
+    <string name="source_preview_not_rating">仅取样一个章节，不代表整本书的内容质量。</string>
+</resources>

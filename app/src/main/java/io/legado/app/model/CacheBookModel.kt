@@ -912,6 +912,7 @@ class CacheBookModel(
 
     private fun emitPendingReadContent(chapter: BookChapter, content: String) {
         val request = consumePendingReadRequest(chapter.index) ?: return
+        ReadBook.clearSourceFailure(book.bookUrl, chapter.index)
         downloadFinish(
             chapter,
             content,
@@ -922,6 +923,7 @@ class CacheBookModel(
 
     private fun emitPendingReadError(chapter: BookChapter, error: Throwable) {
         val request = consumePendingReadRequest(chapter.index) ?: return
+        ReadBook.reportSourceFailure(book.bookUrl, chapter.index, error)
         downloadFinish(
             chapter,
             "获取正文失败\n${error.localizedMessage}",

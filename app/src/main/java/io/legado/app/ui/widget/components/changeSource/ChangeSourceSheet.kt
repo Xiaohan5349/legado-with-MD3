@@ -42,11 +42,18 @@ import io.legado.app.data.entities.BookChapter
 import io.legado.app.data.entities.BookSource
 import io.legado.app.data.entities.SearchBook
 import io.legado.app.domain.model.BookshelfConflict
+import io.legado.app.domain.model.SourceFailure
+import io.legado.app.data.repository.classifySourceFailure
+import io.legado.app.feature.booksource.SourceHealthSummary
+import io.legado.app.feature.booksource.SourcePreviewSheet
+import io.legado.app.feature.booksource.SourceFailureDialog
+import io.legado.app.ui.login.SourceLoginType
 import io.legado.app.domain.usecase.ChangeSourceMigrationOptions
 import io.legado.app.domain.usecase.copyMigratableFieldsTo
 import io.legado.app.help.book.isNotShelf
 import io.legado.app.ui.book.changesource.ChangeBookSourceComposeViewModel
 import io.legado.app.ui.book.changesource.ChangeBookSourceEffect
+import io.legado.app.ui.book.changesource.SourcePreviewIntent
 import io.legado.app.ui.book.changesource.ChangeSourceMigrationOptionsSheet
 import io.legado.app.ui.book.search.ScopeSelectSheet
 import io.legado.app.ui.main.MainActivity
@@ -117,6 +124,10 @@ fun ChangeSourceSheet(
     val scopeState by viewModel.scopeUiState.collectAsStateWithLifecycle()
     val emptyScopeName by viewModel.emptyScopeName.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val sourceHealth by viewModel.sourceHealth.collectAsStateWithLifecycle()
+    val preview by viewModel.preview.collectAsStateWithLifecycle()
+    var actionFailure by remember { mutableStateOf<SourceFailure?>(null) }
+    var failedAction by remember { mutableStateOf<Pair<SearchBook, Boolean>?>(null) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     val checkAuthor = settings.checkAuthor
     val loadInfo = settings.loadInfo
@@ -180,10 +191,12 @@ fun ChangeSourceSheet(
     DisposableEffect(oldBook.bookUrl) {
         onDispose {
             viewModel.stopSearch()
+            viewModel.onIntent(SourcePreviewIntent.Dismiss)
         }
     }
 
     val performAction = fun(searchBook: SearchBook, replace: Boolean) {
+        actionBook = null
         val book = viewModel.getBookFromMap(searchBook.primaryStr()) ?: searchBook.toBook()
         if (replace && dismissOnReplaceStart && onReplaceBook != null) {
             onDismissRequest()
@@ -231,8 +244,9 @@ fun ChangeSourceSheet(
             },
             onError = {
                 loadingAction = false
-                AppLog.put("${if (replace) "换源" else "添加书籍"}获取目录出错\n${it.localizedMessage}", it, true)
-                context.toastOnUi(if (replace) "换源失败" else "添加书籍失败")
+                AppLog.put("${if (replace) "换源" else "添加书籍"}获取目录出错\n${it.localizedMessage}", it)
+                failedAction = searchBook to replace
+                actionFailure = classifySourceFailure(it)
             }
         )
     }
@@ -374,6 +388,11 @@ fun ChangeSourceSheet(
                                         color = LegadoTheme.colorScheme.primary
                                     )
                                 }
+                                SourceHealthSummary(sourceHealth[item.origin])
+                                MediumPlainButton(
+                                    onClick = { viewModel.onIntent(SourcePreviewIntent.Open(item)) },
+                                    text = stringResource(R.string.source_preview_action),
+                                )
                             }
                         },
                         isSelected = item.bookUrl == oldBook.bookUrl,
@@ -468,6 +487,39 @@ fun ChangeSourceSheet(
         },
         dismissText = stringResource(android.R.string.cancel),
         onDismiss = { mismatchBook = null }
+    )
+    SourcePreviewSheet(
+        state = preview,
+        onDismiss = { viewModel.onIntent(SourcePreviewIntent.Dismiss) },
+        onRetry = { viewModel.onIntent(SourcePreviewIntent.Retry) },
+        onLogin = {
+            preview?.let {
+                context.startActivity(MainActivity.createSourceLoginIntent(context, SourceLoginType.BookSource, it.sourceUrl))
+            }
+        },
+        onSwitch = {
+            val selected = items.firstOrNull { it.bookUrl == preview?.bookUrl && it.origin == preview?.sourceUrl }
+            viewModel.onIntent(SourcePreviewIntent.Dismiss)
+            selected?.let {
+                if (!it.sameBookTypeLocal(oldBook.type)) mismatchBook = it
+                else if (canAddAsNew) actionBook = it else performAction(it, true)
+            }
+        },
+    )
+    SourceFailureDialog(
+        failure = actionFailure,
+        onDismiss = { actionFailure = null; failedAction = null },
+        onRetry = {
+            val pending = failedAction
+            actionFailure = null
+            pending?.let { performAction(it.first, it.second) }
+        },
+        onLogin = failedAction?.first?.origin?.takeIf { origin -> enabledSources.any { it.bookSourceUrl == origin && it.hasLoginUrl } }?.let { origin ->
+            { context.startActivity(MainActivity.createSourceLoginIntent(context, SourceLoginType.BookSource, origin)) }
+        },
+        onEditSource = failedAction?.first?.origin?.let { origin ->
+            { actionFailure = null; onEditSource?.invoke(origin) ?: editSourceResult.launch(MainActivity.createBookSourceEditIntent(context, origin)) }
+        },
     )
     if (canAddAsNew) {
         AppAlertDialog(

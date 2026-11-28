@@ -387,10 +387,12 @@ fun ReadBookRouteScreen(
                                 currentOpenBookInfo(effect.name, effect.author, effect.bookUrl)
                             }
                             is ReadBookEffect.ShowLogin -> {
+                                val isReadingSource = effect.sourceUrl == viewModel.uiState.value.bookSource?.bookSourceUrl
                                 context.startActivity(
                                     MainActivity.createSourceLoginIntent(
                                         context,
-                                        SourceLoginType.ReadingBook
+                                        if (isReadingSource) SourceLoginType.ReadingBook else SourceLoginType.BookSource,
+                                        sourceKey = effect.sourceUrl,
                                     )
                                 )
                             }

@@ -154,6 +154,22 @@ fun ReadBookScreen(
     onOpenBubbleManage: () -> Unit = {},
 ) {
     // Dialogs driven by activeDialog state
+    io.legado.app.feature.booksource.SourceFailureDialog(
+        failure = state.sourceFailure?.failure,
+        onDismiss = { onIntent(ReadBookIntent.DismissSourceFailure) },
+        onRetry = { onIntent(ReadBookIntent.RetrySourceFailure) },
+        onLogin = if (!state.bookSource?.loginUrl.isNullOrBlank()) ({
+            onIntent(ReadBookIntent.ShowLogin)
+        }) else null,
+        onChangeSource = {
+            onIntent(ReadBookIntent.DismissSourceFailure)
+            onIntent(ReadBookIntent.MenuBookChangeSource)
+        },
+        onEditSource = state.bookSource?.bookSourceUrl?.let { url -> {
+            onIntent(ReadBookIntent.DismissSourceFailure)
+            onIntent(ReadBookIntent.OpenSourceEditByUrl(url))
+        } },
+    )
     val restoreDialog = state.activeDialog as? ReadBookDialog.ConfirmRestoreProgress
     val syncDialog = state.activeDialog as? ReadBookDialog.SureSyncProgress
     val restoreLastProgressDialog = state.activeDialog as? ReadBookDialog.RestoreLastBookProgress
@@ -943,6 +959,7 @@ private fun ReadBookSheetContent(
                             },
                             bookScoreFlow = viewModel::bookScoreFlow,
                             onBookScoreClick = viewModel::onBookScoreClick,
+                            onLoginSource = { sourceUrl -> onIntent(ReadBookIntent.OpenSourceLoginByUrl(sourceUrl)) },
                             onEditSource = { sourceUrl ->
                                 onIntent(ReadBookIntent.OpenSourceEditByUrl(sourceUrl))
                             },

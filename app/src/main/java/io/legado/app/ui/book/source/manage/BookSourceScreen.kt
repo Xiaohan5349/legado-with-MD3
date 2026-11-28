@@ -52,6 +52,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.legado.app.R
+import io.legado.app.domain.model.SourceFailure
+import io.legado.app.domain.model.SourceFailureKind
+import io.legado.app.feature.booksource.SourceHealthSummary
+import io.legado.app.feature.booksource.SourceFailureDialog
+import io.legado.app.feature.booksource.suggestsLogin
+import io.legado.app.ui.widget.components.button.series.MediumPlainButton
 import io.legado.app.service.BookSourceCheckService
 import io.legado.app.ui.qrcode.QrCodeResult
 import io.legado.app.ui.theme.LegadoTheme
@@ -173,12 +179,25 @@ fun BookSourceScreen(
     val selectedIds = state.selectedIds
     val listState = rememberLazyListState()
     var deleteIds by remember { mutableStateOf<Set<String>?>(null) }
+    var checkSourceIds by remember { mutableStateOf<Set<String>?>(null) }
+    var recoverySourceId by remember { mutableStateOf<String?>(null) }
+    val recoveryItem = rules.firstOrNull { it.id == recoverySourceId }
+    SourceFailureDialog(
+        failure = recoveryItem?.let { SourceFailure(it.health?.failureKind ?: SourceFailureKind.Unknown, it.checkDetail.orEmpty()) },
+        onDismiss = { recoverySourceId = null },
+        onRetry = {
+            val id = recoverySourceId
+            recoverySourceId = null
+            if (id != null) checkSourceIds = setOf(id)
+        },
+        onLogin = if (recoveryItem?.hasLoginUrl == true) ({ onLoginSource(recoveryItem.id) }) else null,
+        onEditSource = recoveryItem?.let { item -> { recoverySourceId = null; onEditSource(item.id) } },
+    )
     var addGroup by remember { mutableStateOf(false) }
     var removeGroup by remember { mutableStateOf(false) }
     var groupManage by remember { mutableStateOf(false) }
     var showGroupFilterSheet by remember { mutableStateOf(false) }
     var showOnlineImport by remember { mutableStateOf(false) }
-    var checkSourceIds by remember { mutableStateOf<Set<String>?>(null) }
     var checkSheet by remember { mutableStateOf<CheckSheet?>(null) }
     var checkOptionsDraft by remember(state.checkOptions) { mutableStateOf(state.checkOptions) }
     var pendingExportIds by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -674,10 +693,7 @@ fun BookSourceScreen(
                                 }
                             },
                             title = item.name,
-                            supportingContent = if (
-                                item.group != null || item.checkMessage != null || item.hasExploreUrl
-                            ) {
-                                {
+                            supportingContent = {
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -700,11 +716,21 @@ fun BookSourceScreen(
                                                     style = LegadoTheme.typography.bodySmall,
                                                 )
                                             }
+                                            SourceHealthSummary(item.health)
+                                            if (item.health?.failureKind != null || item.checkDetail != null) {
+                                                MediumPlainButton(
+                                                    onClick = { recoverySourceId = item.id },
+                                                    text = stringResource(R.string.details),
+                                                )
+                                            }
+                                            if (item.hasLoginUrl && item.health?.failureKind?.suggestsLogin == true) {
+                                                MediumPlainButton(
+                                                    onClick = { onLoginSource(item.id) },
+                                                    text = stringResource(R.string.login),
+                                                )
+                                            }
                                         }
                                     }
-                                }
-                            } else {
-                                null
                             },
                             isEnabled = item.enabled,
                             isSelected = item.id in selectedIds,

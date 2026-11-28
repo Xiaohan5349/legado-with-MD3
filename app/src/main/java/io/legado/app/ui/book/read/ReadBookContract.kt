@@ -264,6 +264,7 @@ data class ReadBookUiState(
     val durChapterPos: Int = 0,
     val isLocalBook: Boolean = true,
     val msg: String? = null,
+    val sourceFailure: io.legado.app.domain.model.ReaderSourceFailure? = null,
     val isInitFinish: Boolean = false,
     val activeReminder: ReminderUiState? = null,
     // Search
@@ -728,6 +729,9 @@ sealed interface ReadBookIntent {
 
     // Source actions
     data object ShowLogin : ReadBookIntent
+    data class OpenSourceLoginByUrl(val sourceUrl: String) : ReadBookIntent
+    data object RetrySourceFailure : ReadBookIntent
+    data object DismissSourceFailure : ReadBookIntent
     data object PayAction : ReadBookIntent
     data object ConfirmPayAction : ReadBookIntent
     data object DisableSource : ReadBookIntent

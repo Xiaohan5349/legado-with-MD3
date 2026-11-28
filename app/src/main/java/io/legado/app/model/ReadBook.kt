@@ -122,6 +122,7 @@ data class LegacyReaderSnapshot(
     val chapterCount: Int = 0,
     val simulatedChapterCount: Int = 0,
     val isLocalBook: Boolean = true,
+    val sourceFailure: io.legado.app.domain.model.ReaderSourceFailure? = null,
 )
 
 data class ReaderPaginationEnvironment(
@@ -246,6 +247,7 @@ object ReadBook : CoroutineScope by MainScope(), KoinComponent {
     // 已 private set）。判定用意图化谓词替代裸实体比较，避免调用方直接持有可变 Book。
 
     private val _snapshot = MutableStateFlow(LegacyReaderSnapshot())
+    private var sourceFailure: io.legado.app.domain.model.ReaderSourceFailure? = null
 
     /** 权威会话快照。每个受控 mutator 在一次原子状态转移完成后 [publishSnapshot]。 */
     val snapshot: StateFlow<LegacyReaderSnapshot> = _snapshot.asStateFlow()
@@ -258,6 +260,7 @@ object ReadBook : CoroutineScope by MainScope(), KoinComponent {
         chapterCount = chapterSize,
         simulatedChapterCount = simulatedChapterSize,
         isLocalBook = isLocalBook,
+        sourceFailure = sourceFailure?.takeIf { it.bookUrl == book?.bookUrl && it.chapterIndex == durChapterIndex },
     )
 
     /**
@@ -296,6 +299,7 @@ object ReadBook : CoroutineScope by MainScope(), KoinComponent {
 
     /** 用同一本书的新实例替换当前会话持有的 Book（仅替换引用，不重置章节/进度）。 */
     fun replaceCurrentBook(book: Book) {
+        if (this.book?.bookUrl != book.bookUrl) sourceFailure = null
         this.book = book
         publishSnapshot()
     }
@@ -311,6 +315,7 @@ object ReadBook : CoroutineScope by MainScope(), KoinComponent {
     /** 清空当前会话持有的 Book（仅置空引用，不动章节/进度状态）。 */
     fun clearCurrentBook() {
         book = null
+        sourceFailure = null
         publishSnapshot()
     }
 
@@ -332,6 +337,7 @@ object ReadBook : CoroutineScope by MainScope(), KoinComponent {
     fun resetData(book: Book) {
         wholeBookPageCoordinator.clear()
         ReadBook.book = book
+        sourceFailure = null
         readRecord.bookName = book.name
         readRecord.bookAuthor = book.author
         readRecord.readTime = appDb.readRecordDao.getReadTime("", book.name, book.author) ?: 0
@@ -1076,6 +1082,29 @@ object ReadBook : CoroutineScope by MainScope(), KoinComponent {
         }
     }
 
+    /** Only foreground book/chapter failures can request recovery UI; prefetch stays silent. */
+    fun reportSourceFailure(
+        bookUrl: String,
+        chapterIndex: Int,
+        error: Throwable,
+        stage: io.legado.app.domain.model.SourceFailureStage = io.legado.app.domain.model.SourceFailureStage.Content,
+    ) {
+        val failure = io.legado.app.data.repository.classifySourceFailure(error)
+        launch(Main.immediate) {
+            if (book?.bookUrl == bookUrl && chapterIndex == durChapterIndex && book?.isLocal == false) {
+                sourceFailure = io.legado.app.domain.model.ReaderSourceFailure(bookUrl, chapterIndex, stage, failure)
+                publishSnapshot()
+            }
+        }
+    }
+
+    fun clearSourceFailure(bookUrl: String? = book?.bookUrl, chapterIndex: Int = durChapterIndex) {
+        if (sourceFailure?.bookUrl == bookUrl && sourceFailure?.chapterIndex == chapterIndex) {
+            sourceFailure = null
+            publishSnapshot()
+        }
+    }
+
     /**
      * 用户手动导航（翻页/跳章/拖动进度/滚动）前的朗读处理：
      * - 脱离提示开启：页面脱离朗读位置（显示"回到朗读位置"悬浮条）；
@@ -1535,6 +1564,7 @@ object ReadBook : CoroutineScope by MainScope(), KoinComponent {
         }.onError {
             removeLoading(index)
             if (index == durChapterIndex) {
+                book?.let { book -> reportSourceFailure(book.bookUrl, index, it) }
                 upMsg("加载正文出错\n${it.localizedMessage}")
             }
             AppLog.put("加载正文出错\n${it.localizedMessage}", it)

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_health_unchecked">No health check recorded</string>
+    <string name="source_health_checked">Last check: %1$s · %2$d ms</string>
+    <string name="source_health_success">Last successful check: %1$s</string>
+    <string name="source_health_no_success">No successful check recorded</string>
+    <string name="source_failure_title">Unable to load from this source</string>
+    <string name="source_failure_login">This source requires login, or your session has expired. Log in and retry.</string>
+    <string name="source_failure_verification">This site requires verification. Complete it on the source login page if available, then retry.</string>
+    <string name="source_failure_timeout">The source timed out. Check your connection, retry later, or try another source.</string>
+    <string name="source_failure_network">Cannot connect to the source. Check your connection and the source address before retrying.</string>
+    <string name="source_failure_rate_limited">The site is limiting requests. Wait before retrying, or try another source.</string>
+    <string name="source_failure_access_denied">The site denied access. This may be a site restriction; try another source or check its rules.</string>
+    <string name="source_failure_not_found">The requested page was not found. Refresh the table of contents or try another source.</string>
+    <string name="source_failure_empty">No chapter content or table of contents was extracted. Check the source rules or try another source.</string>
+    <string name="source_failure_rule">The source rule failed. Check or update the rule, or try another source.</string>
+    <string name="source_failure_certificate">The secure connection failed. Check the device date and the source address; do not disable certificate checks.</string>
+    <string name="source_failure_unknown">Loading failed. Retry or try another source. Details may help diagnose the problem.</string>
+    <string name="source_preview_title">Preview before switching</string>
+    <string name="source_preview_action">Preview chapter and content</string>
+    <string name="source_preview_chapter">%1$d chapters · target: %2$s</string>
+    <string name="source_preview_exact">The chapter title matches your current chapter.</string>
+    <string name="source_preview_estimated">This chapter is an estimated match. Check its title and content before switching.</string>
+    <string name="source_preview_characters">Sampled chapter: %1$d characters</string>
+    <string name="source_preview_short">The sample is unusually short. It may be incomplete.</string>
+    <string name="source_preview_suspicious">The sample contains possible verification text or invalid characters. Check the excerpt below.</string>
+    <string name="source_preview_not_text">Text quality is not assessed for this book type.</string>
+    <string name="source_preview_not_rating">This is a single-chapter sample, not a full-book quality rating.</string>
+</resources>

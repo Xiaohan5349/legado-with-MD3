@@ -30,6 +30,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.legado.app.R
+import io.legado.app.feature.booksource.SourceFailureDialog
+import io.legado.app.feature.booksource.SourceHealthSummary
+import io.legado.app.feature.booksource.SourcePreviewSheet
 import io.legado.app.data.entities.SearchBook
 import io.legado.app.ui.book.changesource.ChangeChapterSourceIntent
 import io.legado.app.ui.book.changesource.ChangeChapterSourceUiState
@@ -58,8 +61,31 @@ fun ChangeChapterSourceSheet(
     bookScoreFlow: (SearchBook) -> kotlinx.coroutines.flow.StateFlow<Int>,
     onBookScoreClick: (SearchBook) -> Unit,
     onEditSource: (String) -> Unit,
+    onLoginSource: (String) -> Unit,
 ) {
     var showFilterSheet by remember { mutableStateOf(false) }
+    SourceFailureDialog(
+        failure = state.failure.takeIf { show },
+        onDismiss = { onIntent(ChangeChapterSourceIntent.DismissFailure) },
+        onRetry = { onIntent(ChangeChapterSourceIntent.RetryFailure) },
+        onLogin = if (state.canLoginSource) ({ state.failureSourceUrl?.let(onLoginSource) }) else null,
+        onEditSource = state.failureSourceUrl?.let { url -> {
+            onIntent(ChangeChapterSourceIntent.DismissFailure)
+            onEditSource(url)
+        } },
+    )
+    SourcePreviewSheet(
+        state = state.preview.takeIf { show },
+        onDismiss = { onIntent(ChangeChapterSourceIntent.DismissPreview) },
+        onRetry = { onIntent(ChangeChapterSourceIntent.RetryPreview) },
+        onLogin = { state.preview?.sourceUrl?.let(onLoginSource) },
+        onSwitch = {
+            val selected = state.searchResults.firstOrNull { it.origin == state.preview?.sourceUrl && it.bookUrl == state.preview?.bookUrl }
+            onIntent(ChangeChapterSourceIntent.DismissPreview)
+            selected?.let { onIntent(ChangeChapterSourceIntent.SelectSource(it)) }
+        },
+        confirmText = stringResource(R.string.chapter_list),
+    )
 
     AppModalBottomSheet(
         show = show,
@@ -269,6 +295,11 @@ private fun SearchContent(
                                     color = LegadoTheme.colorScheme.primary
                                 )
                             }
+                            SourceHealthSummary(state.sourceHealth[item.origin])
+                            MediumPlainButton(
+                                onClick = { onIntent(ChangeChapterSourceIntent.PreviewSource(item)) },
+                                text = stringResource(R.string.source_preview_action),
+                            )
                         }
                     },
                     isSelected = false,

@@ -12,6 +12,10 @@ import io.legado.app.data.entities.BookSource
 import io.legado.app.data.entities.BookSourcePart
 import io.legado.app.data.entities.SearchBook
 import io.legado.app.data.repository.BookRepository
+import io.legado.app.data.repository.classifySourceFailure
+import io.legado.app.domain.gateway.SourceHealthGateway
+import io.legado.app.domain.usecase.PreviewBookSourceUseCase
+import io.legado.app.feature.booksource.SourcePreviewUiState
 import io.legado.app.data.repository.SearchRepository
 import io.legado.app.domain.gateway.ChangeSourceSettingsGateway
 import io.legado.app.domain.model.BookshelfConflict
@@ -24,6 +28,8 @@ import io.legado.app.domain.usecase.GetChapterContentUseCase
 import io.legado.app.help.book.isWebFile
 import io.legado.app.help.book.primaryStr
 import io.legado.app.ui.book.search.SearchScope
+import kotlinx.collections.immutable.persistentMapOf
+import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.Dispatchers.Main
@@ -36,7 +42,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
@@ -46,6 +54,12 @@ sealed interface ChangeBookSourceEffect {
     data class ShowMessageResource(@StringRes val messageRes: Int) : ChangeBookSourceEffect
 }
 
+sealed interface SourcePreviewIntent {
+    data class Open(val book: SearchBook) : SourcePreviewIntent
+    data object Retry : SourcePreviewIntent
+    data object Dismiss : SourcePreviewIntent
+}
+
 class ChangeBookSourceComposeViewModel(
     private val changeSourceSearchUseCase: ChangeSourceSearchUseCase,
     private val getChapterContentUseCase: GetChapterContentUseCase,
@@ -53,7 +67,56 @@ class ChangeBookSourceComposeViewModel(
     private val bookRepository: BookRepository,
     private val findBookshelfConflictUseCase: FindBookshelfConflictUseCase,
     private val changeSourceSettingsGateway: ChangeSourceSettingsGateway,
+    private val previewBookSourceUseCase: PreviewBookSourceUseCase,
+    private val sourceHealthGateway: SourceHealthGateway,
 ) : ViewModel() {
+
+    val sourceHealth = sourceHealthGateway.observeAll().map { it.toImmutableMap() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), persistentMapOf())
+    private val _preview = MutableStateFlow<SourcePreviewUiState?>(null)
+    val preview = _preview.asStateFlow()
+    private var previewJob: Job? = null
+    private var previewCandidate: Book? = null
+
+    fun onIntent(intent: SourcePreviewIntent) {
+        when (intent) {
+            is SourcePreviewIntent.Open -> previewSource(intent.book)
+            SourcePreviewIntent.Retry -> retryPreview()
+            SourcePreviewIntent.Dismiss -> dismissPreview()
+        }
+    }
+
+    private fun previewSource(item: SearchBook) {
+        previewCandidate = (getBookFromMap(item.primaryStr()) ?: item.toBook()).copy()
+        retryPreview()
+    }
+
+    private fun retryPreview() {
+        val current = oldBook?.copy() ?: return
+        val candidate = previewCandidate?.copy() ?: return
+        stopSearch()
+        previewJob?.cancel()
+        _preview.value = SourcePreviewUiState(candidate.origin, candidate.bookUrl)
+        previewJob = viewModelScope.launch {
+            try {
+                val canLogin = withContext(IO) {
+                    !searchRepository.getBookSource(candidate.origin)?.loginUrl.isNullOrBlank()
+                }
+                _preview.value = _preview.value?.copy(canLogin = canLogin)
+                val result = withContext(IO) { previewBookSourceUseCase.execute(current, candidate) }
+                _preview.value = _preview.value?.copy(isLoading = false, preview = result)
+            } catch (error: Exception) {
+                kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                _preview.value = _preview.value?.copy(isLoading = false, failure = classifySourceFailure(error))
+            }
+        }
+    }
+
+    private fun dismissPreview() {
+        previewJob?.cancel()
+        _preview.value = null
+        previewCandidate = null
+    }
 
     // Public state for the sheet
     val enabledGroups = searchRepository.enabledGroups
@@ -401,6 +464,8 @@ class ChangeBookSourceComposeViewModel(
                 val (toc, source) = getChapterContentUseCase.getToc(book)
                 tocMap[book.primaryStr()] = toc
                 onMain { onSuccess(toc, source) }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 onMain { onError(e) }
             }

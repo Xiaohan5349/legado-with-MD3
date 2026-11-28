@@ -26,6 +26,8 @@ data class BookSourceItemUi(
     val hasLoginUrl: Boolean,
     val hasExploreUrl: Boolean,
     val checkMessage: String? = null,
+    val health: io.legado.app.domain.model.SourceHealth? = null,
+    val checkDetail: String? = null,
     val customOrder: Int,
 ) : SelectableItem<String> {
 }
