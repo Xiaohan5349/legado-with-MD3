@@ -39,6 +39,11 @@ val enableAbiSplits = providers.gradleProperty("enableAbiSplits")
     .map(String::toBoolean)
     .getOrElse(true)
 
+// APK 文件名带上版本号，如 legado-3.26.32-app-core-arm64-v8a-release.apk
+base {
+    archivesName = "$appName-$projectVersionName"
+}
+
 android {
     // Compose 1.13.0-beta01 要求 compileSdk >= 37.1；Miuix 0.9.5-beta01 的 AAR 元数据进一步要求 37.2
     // （android-37.0/37.1 会被 checkAarMetadata 拒绝）。
