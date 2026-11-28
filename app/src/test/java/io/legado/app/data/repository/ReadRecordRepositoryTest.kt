@@ -110,7 +110,6 @@ class ReadRecordRepositoryTest {
     fun `synchronized session copies are only counted once in details`() = runBlocking {
         val targetDevice = "target-device"
         val sourceDevice = "source-device"
-        val date = "1970-01-01"
         database.readRecordDao.insert(ReadRecord(targetDevice, targetName, author, 200, 2_000))
         database.readRecordDao.insert(ReadRecord(sourceDevice, sourceName, author, 200, 1_000))
         database.readRecordDao.insertSession(ReadRecordSession(deviceId = targetDevice, bookName = targetName, bookAuthor = author, startTime = 3_000, endTime = 3_200, words = 10))
@@ -131,7 +130,6 @@ class ReadRecordRepositoryTest {
     fun `repair duplicate sessions removes orphaned duplicate totals`() = runBlocking {
         val targetDevice = "target-device"
         val sourceDevice = "source-device"
-        val date = "1970-01-01"
         val session = ReadRecordSession(
             deviceId = targetDevice,
             bookName = targetName,
@@ -159,7 +157,6 @@ class ReadRecordRepositoryTest {
     fun `repair duplicate sessions keeps legacy duration on orphaned device`() = runBlocking {
         val targetDevice = "target-device"
         val sourceDevice = "source-device"
-        val date = "1970-01-01"
         val session = ReadRecordSession(
             deviceId = targetDevice,
             bookName = targetName,
@@ -187,7 +184,6 @@ class ReadRecordRepositoryTest {
 
     @Test
     fun `deleting the last aggregate detail removes session-backed total`() = runBlocking {
-        val date = "1970-01-01"
         val record = ReadRecord(deviceId, targetName, author, 200, 1_200)
         val session = ReadRecordSession(
             deviceId = deviceId,
@@ -210,7 +206,6 @@ class ReadRecordRepositoryTest {
 
     @Test
     fun `deleting the last session preserves legacy total only`() = runBlocking {
-        val date = "1970-01-01"
         val record = ReadRecord(deviceId, targetName, author, 300, 1_200)
         val session = ReadRecordSession(
             deviceId = deviceId,
@@ -371,7 +366,6 @@ class ReadRecordRepositoryTest {
     fun `migrating to a renamed book moves the total instead of keeping an orphan`() = runBlocking {
         val oldBook = Book(bookUrl = "https://old.example/book", name = targetName, author = author)
         val newBook = Book(bookUrl = "https://new.example/book", name = sourceName, author = author)
-        val date = "1970-01-01"
         database.readRecordDao.insertSession(
             session(
                 bookUrl = oldBook.bookUrl,
@@ -442,5 +436,11 @@ class ReadRecordRepositoryTest {
         const val author = "author"
         const val targetName = "target"
         const val sourceName = "source"
+
+        /**
+         * 用例里 1_000..3_200 毫秒时间戳所在的本地日期。仓库的 Kotlin 换算和 DAO 里 SQLite 的
+         * `'localtime'` 都按系统时区取日期，写死 "1970-01-01" 在 UTC 以西（如美东）会变成 1969-12-31。
+         */
+        val date: String = java.time.Instant.ofEpochMilli(1_000).atZone(ZoneId.systemDefault()).toLocalDate().toString()
     }
 }
