@@ -343,7 +343,8 @@ fun MainScreen(
             useFloatingBottomBar = ThemeResolver.useFloatingBottomBar(engine, mainUiState.useFloatingBottomBar),
             useRail = useRail,
         )
-    val useLiquidGlass = useFloatingBottomBar &&
+    // Anime Pop 的底栏是实色描边胶囊，不走液态玻璃（设置页也不显示这个开关）
+    val useLiquidGlass = useFloatingBottomBar && engine != ComposeEngine.Oxygen && engine != ComposeEngine.AnimePop &&
             mainUiState.useFloatingBottomBarLiquidGlass &&
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
     var floatingFooterHeight by remember { mutableStateOf(0.dp) }
