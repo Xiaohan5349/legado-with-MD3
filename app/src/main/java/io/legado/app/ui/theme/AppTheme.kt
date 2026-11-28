@@ -215,13 +215,15 @@ private fun AppThemeActual(
                     }
                 }
             }
-            ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Coui -> {
+            ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Coui, ComposeEngine.AnimePop -> {
                 MaterialThemeWrapper(
                     themeColors = themeColors,
                     customFontFamily = customFontFamily,
                     applyBackground = applyBackground,
                 ) {
-                    if (themeColors.composeEngine == ComposeEngine.Oxygen) {
+                    if (themeColors.composeEngine == ComposeEngine.AnimePop) {
+                        ProvideAnimePopTheme(content)
+                    } else if (themeColors.composeEngine == ComposeEngine.Oxygen) {
                         ProvideOxygenTheme(useDefaultColors = useBuiltInPalette, content = content)
                     } else if (themeColors.composeEngine == ComposeEngine.Coui && ThemeResolver.isCouiSupported()) {
                         ProvideCouiTheme(themeColors.isDark, useBuiltInPalette) {

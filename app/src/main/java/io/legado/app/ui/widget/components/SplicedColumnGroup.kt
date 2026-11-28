@@ -206,7 +206,7 @@ fun SplicedColumnGroup(
                         }
                     }
                 }
-                ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui -> {
+                ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui, ComposeEngine.AnimePop -> {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()

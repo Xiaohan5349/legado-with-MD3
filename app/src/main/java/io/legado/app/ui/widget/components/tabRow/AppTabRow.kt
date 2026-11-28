@@ -151,6 +151,9 @@ private fun AppTabRowContent(
                 )
             }
         }
+        ComposeEngine.AnimePop -> {
+            AnimePopTabRow(tabTitles, selectedTabIndex, onTabSelected, modifier, isScrollable)
+        }
         ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui -> {
             if (isScrollable) {
                 val scrollState = rememberScrollState()

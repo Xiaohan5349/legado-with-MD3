@@ -102,7 +102,7 @@ fun AppNavigationBar(
                 content = content
             )
         }
-        ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui -> {
+        ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui, ComposeEngine.AnimePop -> {
             val baseColor =
                 if (hasCustomSecondary) {
                     Color(customSecondaryColor)
@@ -203,7 +203,7 @@ fun RowScope.AppNavigationBarItem(
                 modifier = modifier
             )
         }
-        ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui -> {
+        ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui, ComposeEngine.AnimePop -> {
             ShortNavigationBarItem(
                 selected = selected,
                 onClick = onClick,

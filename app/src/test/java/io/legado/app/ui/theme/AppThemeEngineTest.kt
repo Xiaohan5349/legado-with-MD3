@@ -166,6 +166,8 @@ class AppThemeEngineTest {
                 val backend = when (engine) {
                     ComposeEngine.Oxygen -> io.oxygenx.theme.OxygenTheme.colorScheme.primary
                     ComposeEngine.Material -> MaterialTheme.colorScheme.primary
+                    // Anime Pop 是 Material 底座
+                    ComposeEngine.AnimePop -> MaterialTheme.colorScheme.primary
                     ComposeEngine.Mochi -> MochiTheme.colorScheme.primary
                     ComposeEngine.Miuix -> MiuixTheme.colorScheme.primary
                     ComposeEngine.Coui -> CouiTheme.colorScheme.accent
@@ -191,6 +193,8 @@ class AppThemeEngineTest {
             "mochi" to ComposeEngine.Mochi,
             "MOCHI" to ComposeEngine.Mochi,
             "coui" to ComposeEngine.Coui,
+            "anime_pop" to ComposeEngine.AnimePop,
+            "ANIME_POP" to ComposeEngine.AnimePop,
             "unknown" to ComposeEngine.Material,
         ).forEach { (storedValue, engine) ->
             listOf(false, true).forEach { dark ->

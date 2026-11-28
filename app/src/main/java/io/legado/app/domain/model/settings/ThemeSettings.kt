@@ -58,6 +58,8 @@ data class ThemeSettings(
     val backgroundImageDark: String? = null,
     val backgroundImageBlurring: Int = 0,
     val backgroundImageDarkBlurring: Int = 0,
+    /** 未设置背景图时，使用当前组件引擎的默认壁纸（壁纸文件只在本地构建里存在） */
+    val useEngineDefaultWallpaper: Boolean = true,
     val largeContainerBackgroundImageLight: String? = null,
     val largeContainerBackgroundImageDark: String? = null,
     val itemBackgroundImageLight: String? = null,

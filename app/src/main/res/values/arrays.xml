@@ -82,6 +82,7 @@
 		<item>Millennium</item>
 		<item>Hidden Sea Order</item>
 		<item>Band</item>
+		<item>Anime Pop</item>
 		<item>Custom</item>
 		<item>Transparent</item>
 	</string-array>
@@ -269,7 +270,7 @@
 	<string-array name="composeEngine">
         <item>Material Design</item>
         <item>Miuix</item>
-        <item>Mochi</item>
+        <item>iOS (Liquid Glass)</item>
     </string-array>
 
     <string-array name="customMode">

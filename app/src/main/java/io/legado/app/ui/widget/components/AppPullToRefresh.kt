@@ -93,7 +93,7 @@ fun AppPullToRefresh(
                 }
             }
         }
-        ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui -> {
+        ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui, ComposeEngine.AnimePop -> {
             val state = rememberPullToRefreshState()
             val actualEnabled = enabled && (
                     isRefreshing ||

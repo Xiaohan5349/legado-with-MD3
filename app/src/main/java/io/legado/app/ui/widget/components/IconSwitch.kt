@@ -19,6 +19,9 @@ import io.legado.app.ui.widget.components.mochi.AppMochiSwitch
 import io.legado.app.ui.theme.ComposeEngine
 import io.legado.app.ui.theme.LegadoTheme
 import top.yukonga.miuix.kmp.basic.Switch as MiuixSwitch
+import androidx.compose.material3.MaterialTheme
+import io.legado.app.ui.theme.AnimePop
+import io.legado.app.ui.theme.isAnimePopEngine
 
 @Composable
 fun AdaptiveSwitch(
@@ -58,9 +61,10 @@ fun AdaptiveSwitch(
         ComposeEngine.Coui -> {
             AppCouiSwitch(checked, onCheckedChange, modifier, enabled, includeStateSemantics)
         }
-        ComposeEngine.Material -> {
+        ComposeEngine.Material, ComposeEngine.AnimePop -> {
             IconSwitch(
                 modifier = modifier,
+                colors = materialOrAnimePopSwitchColors(),
                 checked = checked,
                 onCheckedChange = onCheckedChange,
                 enabled = enabled,
@@ -113,9 +117,10 @@ fun TinySwitch(
         ComposeEngine.Coui -> {
             AppCouiSwitch(checked, onCheckedChange, modifier.scale(0.9f), enabled, includeStateSemantics)
         }
-        ComposeEngine.Material -> {
+        ComposeEngine.Material, ComposeEngine.AnimePop -> {
             IconSwitch(
                 modifier = modifier.scale(0.72f),
+                colors = materialOrAnimePopSwitchColors(),
                 checked = checked,
                 onCheckedChange = onCheckedChange,
                 enabled = enabled,
@@ -126,6 +131,23 @@ fun TinySwitch(
             )
         }
     }
+}
+
+/** Anime Pop：未选中墨线框 + 墨色圆钮，选中主色轨道 + 深一档外框；Material 用默认。 */
+@Composable
+private fun materialOrAnimePopSwitchColors(): SwitchColors {
+    if (!isAnimePopEngine) return SwitchDefaults.colors()
+    val colors = MaterialTheme.colorScheme
+    return SwitchDefaults.colors(
+        checkedTrackColor = colors.primary,
+        checkedBorderColor = AnimePop.edge(colors.primary),
+        checkedThumbColor = colors.onPrimary,
+        checkedIconColor = colors.primary,
+        uncheckedTrackColor = AnimePop.rim,
+        uncheckedBorderColor = AnimePop.ink,
+        uncheckedThumbColor = AnimePop.ink,
+        uncheckedIconColor = AnimePop.rim,
+    )
 }
 
 @Composable

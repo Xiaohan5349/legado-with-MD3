@@ -13,6 +13,7 @@ object ThemeResolver {
 
     private const val COMPOSE_ENGINE_MIUIX = "miuix"
     internal const val COMPOSE_ENGINE_COUI = "coui"
+    internal const val COMPOSE_ENGINE_ANIME_POP = "anime_pop"
     private const val MATERIAL_VERSION_EXPRESSIVE = "material3Expressive"
 
     private val appThemeModes = mapOf(
@@ -30,6 +31,7 @@ object ThemeResolver {
         "11" to AppThemeMode.Mujika,
         "12" to AppThemeMode.Custom,
         "13" to AppThemeMode.Transparent,
+        "14" to AppThemeMode.AnimePop,
     )
 
     private val materialPaletteStyles = mapOf(
@@ -101,6 +103,7 @@ object ThemeResolver {
     fun resolveComposeEngine(value: String): ComposeEngine {
         return when {
             value.equals("oxygen", ignoreCase = true) -> ComposeEngine.Oxygen
+            value.equals(COMPOSE_ENGINE_ANIME_POP, ignoreCase = true) -> ComposeEngine.AnimePop
             value.equals(COMPOSE_ENGINE_MIUIX, ignoreCase = true) -> ComposeEngine.Miuix
             value.equals("mochi", ignoreCase = true) -> ComposeEngine.Mochi
             value.equals(COMPOSE_ENGINE_COUI, ignoreCase = true) && isCouiSupported() -> ComposeEngine.Coui
@@ -109,7 +112,7 @@ object ThemeResolver {
     }
 
     internal fun useFloatingBottomBar(engine: ComposeEngine, preference: Boolean): Boolean =
-        engine == ComposeEngine.Coui || preference
+        engine == ComposeEngine.Coui || engine == ComposeEngine.AnimePop || preference
 
     /** 玻璃材质依赖 RuntimeShader 与背景采样；API 33 以下没有可用实现。 */
     @ChecksSdkIntAtLeast(api = Build.VERSION_CODES.TIRAMISU)

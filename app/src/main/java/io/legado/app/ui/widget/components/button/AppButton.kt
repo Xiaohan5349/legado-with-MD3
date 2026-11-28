@@ -42,6 +42,7 @@ fun PrimaryButton(
         ComposeEngine.Mochi -> {
             AppMochiButton(onClick, modifier, enabled, text, MochiButtonStyle.Filled)
         }
+        ComposeEngine.AnimePop -> AnimePopTextButton(onClick, modifier, enabled, text, filled = true)
         ComposeEngine.Material, ComposeEngine.Coui -> {
             Button(
                 onClick = onClick,
@@ -82,6 +83,7 @@ fun SecondaryButton(
         ComposeEngine.Mochi -> {
             AppMochiButton(onClick, modifier, enabled, text, MochiButtonStyle.Outlined)
         }
+        ComposeEngine.AnimePop -> AnimePopTextButton(onClick, modifier, enabled, text, filled = false)
         ComposeEngine.Material, ComposeEngine.Coui -> {
             OutlinedButton(
                 onClick = onClick,

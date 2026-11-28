@@ -16,6 +16,9 @@ import io.legado.app.ui.theme.LegadoTheme
 import io.legado.app.ui.widget.components.card.NormalCard
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import androidx.compose.material3.AssistChipDefaults
+import io.legado.app.ui.theme.AnimePop
+import io.legado.app.ui.theme.ParallelogramShape
 
 @Composable
 fun ActionChip(
@@ -48,11 +51,23 @@ fun ActionChip(
                 )
             }
         }
-        ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui -> {
+        ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui, ComposeEngine.AnimePop -> {
+            val animePop = LegadoTheme.composeEngine == ComposeEngine.AnimePop
             AssistChip(
                 onClick = onClick,
                 modifier = modifier,
                 label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                // Anime Pop：斜切形状 + 墨线
+                shape = if (animePop) ParallelogramShape(6.dp) else AssistChipDefaults.shape,
+                border = if (animePop) {
+                    AssistChipDefaults.assistChipBorder(
+                        enabled = true,
+                        borderColor = AnimePop.ink,
+                        borderWidth = AnimePop.OutlineWidth,
+                    )
+                } else {
+                    AssistChipDefaults.assistChipBorder(enabled = true)
+                },
             )
         }
     }

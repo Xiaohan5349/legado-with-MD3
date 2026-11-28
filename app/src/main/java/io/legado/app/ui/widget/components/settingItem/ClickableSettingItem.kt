@@ -35,7 +35,7 @@ fun ClickableSettingItem(
                 onClick = onClick
             )
         }
-        ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui -> {
+        ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui, ComposeEngine.AnimePop -> {
             SettingItem(
                 modifier = modifier,
                 title = title,

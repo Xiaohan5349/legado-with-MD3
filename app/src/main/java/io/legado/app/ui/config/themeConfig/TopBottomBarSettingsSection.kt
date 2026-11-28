@@ -37,6 +37,7 @@ fun TopBottomBarSettingsSection(
     val engine = LegadoTheme.composeEngine
     val isMiuixEngine = engine == ComposeEngine.Miuix
     val isCoui = engine == ComposeEngine.Coui
+    val isAnimePop = engine == ComposeEngine.AnimePop
     val nativeEffectsSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
     val useFloatingBottomBar =
         ThemeResolver.useFloatingBottomBar(engine, appShell.useFloatingBottomBar)
@@ -113,14 +114,16 @@ fun TopBottomBarSettingsSection(
                     title = stringResource(R.string.floating_bottom_bar),
                     description = stringResource(
                         if (isCoui) R.string.coui_floating_bottom_bar_summary
+                        else if (isAnimePop) R.string.anime_pop_floating_bottom_bar_summary
                         else R.string.floating_bottom_bar_summary,
                     ),
                     checked = useFloatingBottomBar,
-                    enabled = !isCoui,
+                    enabled = !isCoui && !isAnimePop,
                     onCheckedChange = { onIntent(ThemeConfigIntent.SetUseFloatingBottomBar(it)) },
                 )
             }
-            AnimatedVisibility(visible = useFloatingBottomBar) {
+            // Anime Pop 的胶囊是实色描边，液态玻璃与镜头半径对它不起作用
+            AnimatedVisibility(visible = useFloatingBottomBar && !isAnimePop) {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     SearchableSetting("theme.floating_bottom_bar_liquid_glass") {
                         SwitchSettingItem(

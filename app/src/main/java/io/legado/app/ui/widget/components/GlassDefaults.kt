@@ -20,7 +20,7 @@ object GlassDefaults {
     fun glassColor(noBlurColor: Color, blurAlpha: Float): Color {
         val enableBlur = LocalAppUiConfiguration.current.theme.enableBlur
         val active = when (LegadoTheme.composeEngine) {
-            ComposeEngine.Material -> enableBlur
+            ComposeEngine.Material, ComposeEngine.AnimePop -> enableBlur
             // Miuix 的顶/底栏模糊常开，enableBlur 不影响它。
             ComposeEngine.Miuix -> LocalMiuixBarBackdrop.current != null
             ComposeEngine.Mochi -> LocalMochiScrollBlurProgress.current != null

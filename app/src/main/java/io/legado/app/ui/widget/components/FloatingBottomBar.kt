@@ -99,6 +99,9 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.sign
+import androidx.compose.foundation.border
+import io.legado.app.ui.theme.AnimePop
+import io.legado.app.ui.theme.animePopFrame
 
 private val LocalFloatingBottomBarTabInteractive = staticCompositionLocalOf { true }
 
@@ -162,6 +165,7 @@ fun FloatingBottomBar(
     val themeSettings = LocalAppUiConfiguration.current.theme
     val engine = LegadoTheme.composeEngine
     val isCoui = engine == ComposeEngine.Coui
+    val isAnimePop = engine == ComposeEngine.AnimePop
     val couiNavigation = LocalCouiFloatingNavigation.current
     val capsuleShape = if (isCoui) CouiCapsuleShape else ContinuousCapsule
     val horizontalPadding = if (isCoui) 12.dp else 4.dp
@@ -360,6 +364,8 @@ fun FloatingBottomBar(
                         mochiBackdrop != null -> Modifier
                         else -> Modifier.shadow(4.dp, capsuleShape, clip = false)
                             .background(containerColor.copy(alpha = 1f), capsuleShape)
+                            // Anime Pop：悬浮胶囊加白边 + 墨线
+                            .then(if (isAnimePop) Modifier.animePopFrame(capsuleShape) else Modifier)
                     },
                 )
                 .then(
@@ -522,6 +528,10 @@ fun FloatingBottomBar(
                                         drawRect(Color.Black.copy(alpha = 0.03f * progress))
                                     },
                                 )
+                            } else if (isAnimePop) {
+                                // 指示器画在已染成主色的图标和标签上面：只描边、不铺底，
+                                // 铺 16% 主色时标签对比度只有 3.82:1（独立审查实测）
+                                Modifier.border(AnimePop.OutlineWidth, accentColor.copy(alpha = 0.7f), capsuleShape)
                             } else Modifier.background(indicatorColor, capsuleShape),
                         )
                         .height(barHeight - 8.dp)

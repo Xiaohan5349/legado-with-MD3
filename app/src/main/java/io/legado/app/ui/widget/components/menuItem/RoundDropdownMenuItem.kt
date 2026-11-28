@@ -228,7 +228,7 @@ fun RoundDropdownMenuItem(
                 }
             }
         }
-        ComposeEngine.Material -> {
+        ComposeEngine.Material, ComposeEngine.AnimePop -> {
             val legadoColorScheme = LegadoTheme.colorScheme
             val selectedContentColor = legadoColorScheme.primary
             val defaultContentColor = legadoColorScheme.onSurface

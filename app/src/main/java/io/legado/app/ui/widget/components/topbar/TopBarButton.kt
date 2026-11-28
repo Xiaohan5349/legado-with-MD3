@@ -112,6 +112,8 @@ internal val LocalTopBarMergeState = staticCompositionLocalOf { false }
 @Composable
 private fun currentTopBarButtonStyle(): TopBarButtonStyle =
     if (LegadoTheme.composeEngine == ComposeEngine.Coui || LegadoTheme.composeEngine == ComposeEngine.Oxygen) TopBarButtonStyle.Plain
+    // Anime Pop：顶栏按钮固定为描边圆形（样张里的墨线圆按钮）
+    else if (LegadoTheme.composeEngine == ComposeEngine.AnimePop) TopBarButtonStyle.Outlined
     else TopBarButtonStyle.fromStorage(LocalAppUiConfiguration.current.theme.topBarButtonStyle)
 
 private val TopBarButtonStyle.seriesStyle: SeriesIconButtonStyle
@@ -185,7 +187,7 @@ internal fun TopBarActionsRow(
     if (engine != ComposeEngine.Material) {
         Row(
             modifier = modifier,
-            horizontalArrangement = if (engine == ComposeEngine.Mochi) Arrangement.spacedBy(8.dp)
+            horizontalArrangement = if (engine == ComposeEngine.Mochi || engine == ComposeEngine.AnimePop) Arrangement.spacedBy(8.dp)
                 else Arrangement.End,
             verticalAlignment = Alignment.CenterVertically,
             content = content,

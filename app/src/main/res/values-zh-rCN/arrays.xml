@@ -171,6 +171,7 @@
         <item>千禧年</item>
         <item>隐海修会</item>
         <item>乐队</item>
+        <item>番剧</item>
         <item>自定义</item>
         <item>透明</item>
     </string-array>
@@ -197,7 +198,7 @@
     <string-array name="composeEngine">
         <item>Material Design</item>
         <item>Miuix</item>
-        <item>Mochi</item>
+        <item>iOS（液态玻璃）</item>
     </string-array>
 
     <string-array name="customMode">

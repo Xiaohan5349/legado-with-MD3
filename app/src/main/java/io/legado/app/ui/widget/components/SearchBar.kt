@@ -182,7 +182,7 @@ fun SearchBar(
                 miuixOnSearch = submitSearch,
             )
         }
-        ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui -> {
+        ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui, ComposeEngine.AnimePop -> {
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()

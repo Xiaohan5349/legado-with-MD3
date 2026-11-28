@@ -100,6 +100,8 @@ import ui.feice.mochi.effect.glass.LocalMochiBackdrop
 import ui.feice.mochi.shape.MochiCapsule
 import ui.feice.mochi.shape.MochiContinuity
 import ui.feice.mochi.theme.MochiTheme
+import androidx.compose.material3.MaterialTheme
+import io.legado.app.ui.theme.animePopFrame
 
 private val MochiModalTopShape = ContinuousRoundedRectangle(32.dp, 32.dp, 0.dp, 0.dp, MochiContinuity)
 
@@ -377,7 +379,7 @@ fun AppModalBottomSheet(
                 )
             }
         }
-        ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui -> {
+        ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui, ComposeEngine.AnimePop -> {
             if (show) {
                 val sheetState = rememberBottomSheetState(
                     initialValue = Hidden,
@@ -389,16 +391,20 @@ fun AppModalBottomSheet(
                     containerHeight * 0.8f
                 }
 
+                val isAnimePop = LegadoTheme.composeEngine == ComposeEngine.AnimePop
+                val sheetShape = if (isMochi) MochiModalTopShape else BottomSheetDefaults.ExpandedShape
                 MaterialExpressiveTheme(
                     colorScheme = colorScheme,
-                    typography = Typography(),
+                    // Anime Pop 的字重与形状要带进弹窗；其他引擎保持重置为默认
+                    typography = if (isAnimePop) MaterialTheme.typography else Typography(),
                     motionScheme = MotionScheme.expressive(),
-                    shapes = Shapes()
+                    shapes = if (isAnimePop) MaterialTheme.shapes else Shapes()
                 ) {
                     ModalBottomSheet(
                         onDismissRequest = onDismissRequest,
+                        modifier = if (isAnimePop) Modifier.animePopFrame(sheetShape) else Modifier,
                         sheetState = sheetState,
-                        shape = if (isMochi) MochiModalTopShape else BottomSheetDefaults.ExpandedShape,
+                        shape = sheetShape,
                         containerColor = sheetContainerColor,
                         contentColor = sheetContentColor,
                         dragHandle = {

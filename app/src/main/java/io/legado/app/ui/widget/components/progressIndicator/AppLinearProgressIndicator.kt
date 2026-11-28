@@ -24,7 +24,7 @@ fun AppLinearProgressIndicator(
                 progress = progress
             )
         }
-        ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui -> {
+        ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui, ComposeEngine.AnimePop -> {
             if (progress != null) {
                 LinearProgressIndicator(
                     progress = { progress },

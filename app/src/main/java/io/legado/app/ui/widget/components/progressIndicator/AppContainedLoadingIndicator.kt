@@ -24,7 +24,7 @@ fun AppContainedLoadingIndicator(
                 modifier = modifier,
             )
         }
-        ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui -> {
+        ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui, ComposeEngine.AnimePop -> {
             ContainedLoadingIndicator(
                 modifier = modifier
             )

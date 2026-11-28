@@ -57,6 +57,10 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.basic.FloatingActionButton as MiuixFloatingActionButton
 import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.FloatingActionButtonDefaults
+import io.legado.app.ui.theme.AnimePop
+import io.legado.app.ui.theme.animePopFrame
 
 /**
  * 跨引擎浮动操作按钮。
@@ -195,6 +199,17 @@ private fun FloatingActionButtonByEngine(
                 )
             }
         }
+        ComposeEngine.AnimePop -> {
+            // Anime Pop：主色底 + 深一档描边 + 白边
+            val primary = MaterialTheme.colorScheme.primary
+            MaterialFloatingActionButton(
+                modifier = modifier.animePopFrame(FloatingActionButtonDefaults.shape, ink = AnimePop.edge(primary)),
+                onClick = onClick,
+                containerColor = containerColor ?: primary,
+                contentColor = contentColor ?: MaterialTheme.colorScheme.onPrimary,
+                content = fabContent,
+            )
+        }
         ComposeEngine.Material, ComposeEngine.Mochi -> {
             MaterialFloatingActionButton(
                 modifier = modifier,
@@ -305,7 +320,7 @@ fun AppFloatingActionButtonMenu(
                 }
             }
         }
-        ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui -> {
+        ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui, ComposeEngine.AnimePop -> {
             FloatingActionButtonMenu(
                 modifier = modifier,
                 expanded = expanded,

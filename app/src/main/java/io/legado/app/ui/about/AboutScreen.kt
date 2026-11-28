@@ -69,7 +69,7 @@ fun AboutScreen(
                 versionName = versionName,
             )
         }
-        ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui -> {
+        ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui, ComposeEngine.AnimePop -> {
             MaterialAboutScreen(
                 state = state,
                 onIntent = onIntent,

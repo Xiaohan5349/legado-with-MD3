@@ -994,6 +994,8 @@
     <string name="pre_download_prev_s">預先下載向前%s章正文</string>
     <string name="is_enabled">是否啟用</string>
     <string name="background_image">背景圖片</string>
+    <string name="engine_default_wallpaper">介面風格預設桌布</string>
+    <string name="engine_default_wallpaper_summary">未設定背景圖片時，顯示目前介面風格的預設桌布，並自動加遮罩確保文字可讀</string>
     <string name="background_image_blurring">背景圖片虛化</string>
     <string name="background_image_blurring_radius">虛化半徑</string>
     <string name="background_image_hint">0為停用，啟用範圍1~25\n半徑數值越大，虛化效果越高</string>
@@ -2002,6 +2004,7 @@
     <string name="floating_bottom_bar">懸浮底欄</string>
     <string name="floating_bottom_bar_summary">底部導航欄使用獨立膠囊樣式</string>
     <string name="coui_floating_bottom_bar_summary">COUI 的底部導覽固定使用懸浮樣式</string>
+    <string name="anime_pop_floating_bottom_bar_summary">番劇引擎的底部導覽固定使用懸浮膠囊樣式</string>
     <string name="top_bar_button_liquid_glass">頂欄按鈕液態玻璃</string>
     <string name="top_bar_button_liquid_glass_summary">為頂欄按鈕啟用背景模糊與折射，需要 Android 13 或更新版本</string>
     <string name="floating_bottom_bar_liquid_glass">液態玻璃效果</string>
@@ -2121,6 +2124,7 @@
     <string name="use_underline">強調文字始終使用底線</string>
     <string name="adapt_special_style">適配特殊樣式</string>
     <string name="compose_engine">主題樣式</string>
+    <string name="anime_pop_ui_engine">番劇（Anime Pop）</string>
     <string name="coui_theme_requires_android_14">COUI（需要 Android 14 與系統模糊支援）</string>
     <string name="container_opacity">容器不透明度</string>
     <string name="container_opacity_summary">%d</string>

@@ -298,8 +298,10 @@ fun ThemeConfigScreen(
                         }
                         val entries = stringArrayResource(R.array.composeEngine) +
                             (if (couiSupported) "COUI" else stringResource(R.string.coui_theme_requires_android_14)) +
-                            stringResource(R.string.oxygen_ui_engine)
-                        val values = stringArrayResource(R.array.composeEngine_value) + arrayOf(coui, "oxygen")
+                            stringResource(R.string.oxygen_ui_engine) +
+                            stringResource(R.string.anime_pop_ui_engine)
+                        val values = stringArrayResource(R.array.composeEngine_value) +
+                            arrayOf(coui, "oxygen", ThemeResolver.COMPOSE_ENGINE_ANIME_POP)
                         DropdownListSettingItem(
                             title = stringResource(R.string.compose_engine),
                             selectedValue = selectedValue,
@@ -421,6 +423,16 @@ fun ThemeConfigScreen(
                                         )
                                     )
                                 )
+                            }
+                        )
+                    }
+                    SearchableSetting("theme.engine_default_wallpaper") {
+                        SwitchSettingItem(
+                            title = stringResource(R.string.engine_default_wallpaper),
+                            description = stringResource(R.string.engine_default_wallpaper_summary),
+                            checked = theme.useEngineDefaultWallpaper,
+                            onCheckedChange = { value ->
+                                updateTheme { it.copy(useEngineDefaultWallpaper = value) }
                             }
                         )
                     }

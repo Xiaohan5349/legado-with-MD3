@@ -28,7 +28,7 @@ fun AppCircularProgressIndicator(
                 strokeWidth = strokeWidth,
             )
         }
-        ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui -> {
+        ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui, ComposeEngine.AnimePop -> {
             if (progress != null) {
                 CircularProgressIndicator(
                     progress = { progress },

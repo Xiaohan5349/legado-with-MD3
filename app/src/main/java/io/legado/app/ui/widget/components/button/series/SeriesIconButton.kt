@@ -47,6 +47,8 @@ import androidx.compose.ui.unit.dp
 import io.legado.app.ui.theme.LegadoTheme
 import io.legado.app.ui.widget.components.icon.AppIcon
 import io.legado.app.ui.widget.components.text.AppText
+import io.legado.app.ui.theme.AnimePop
+import io.legado.app.ui.theme.isAnimePopEngine
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 internal val SeriesIconSize: Dp
@@ -301,7 +303,8 @@ private fun containerColor(style: SeriesIconButtonStyle): Color {
     return when (style) {
         SeriesIconButtonStyle.Plain -> Color.Transparent
         SeriesIconButtonStyle.Tonal -> LegadoTheme.colorScheme.surfaceContainerLow
-        SeriesIconButtonStyle.Outlined -> LegadoTheme.colorScheme.surface.copy(alpha = 0f)
+        SeriesIconButtonStyle.Outlined ->
+            if (isAnimePopEngine) AnimePop.rim else LegadoTheme.colorScheme.surface.copy(alpha = 0f)
     }
 }
 
@@ -321,7 +324,10 @@ private fun disabledContentColor(contentColor: Color): Color {
 @Composable
 private fun borderStroke(style: SeriesIconButtonStyle, enabled: Boolean): BorderStroke? {
     return when (style) {
-        SeriesIconButtonStyle.Outlined -> if (enabled) {
+        SeriesIconButtonStyle.Outlined -> if (isAnimePopEngine) {
+            // Anime Pop：白底 + 墨线
+            BorderStroke(AnimePop.OutlineWidth, AnimePop.ink.copy(alpha = if (enabled) 1f else 0.38f))
+        } else if (enabled) {
             BorderStroke(1.dp, LegadoTheme.colorScheme.outlineVariant)
         } else {
             BorderStroke(1.dp, LegadoTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))

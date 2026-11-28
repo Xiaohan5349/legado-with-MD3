@@ -134,7 +134,7 @@ fun ProvideColorSchemeOverride(
         miuixColorSpec
     ) {
         when (composeEngine) {
-            ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui -> null
+            ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui, ComposeEngine.AnimePop -> null
             ComposeEngine.Miuix -> ThemeController(
                 colorSchemeMode = miuixColorSchemeMode,
                 keyColor = seedColor,
@@ -173,7 +173,7 @@ fun ProvideColorSchemeOverride(
                     ProvideMochiTheme(colorScheme, resolvedIsDark, content = content)
                 }
             }
-            ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Coui -> {
+            ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Coui, ComposeEngine.AnimePop -> {
                 MaterialTheme(
                     colorScheme = colorScheme,
                     typography = MaterialTheme.typography,

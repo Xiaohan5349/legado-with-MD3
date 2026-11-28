@@ -64,6 +64,7 @@ object SettingsSearchCatalog {
         SettingsSearchItem("theme.font_scale", SettingsSearchPage.Theme, R.string.font_scale, groupIndex = 0),
         SettingsSearchItem("theme.theme_pack", SettingsSearchPage.Theme, R.string.theme_pack, groupIndex = 0, descriptionRes = R.string.theme_pack_s),
         SettingsSearchItem("theme.background_image", SettingsSearchPage.Theme, R.string.background_image, groupIndex = 0),
+        SettingsSearchItem("theme.engine_default_wallpaper", SettingsSearchPage.Theme, R.string.engine_default_wallpaper, groupIndex = 0, descriptionRes = R.string.engine_default_wallpaper_summary),
         SettingsSearchItem("theme.default_home_page", SettingsSearchPage.Theme, R.string.default_home_page, groupIndex = 0, groupTitleRes = R.string.main_activity),
         SettingsSearchItem("theme.nav_label_mode", SettingsSearchPage.Theme, R.string.nav_label_mode, groupIndex = 0, groupTitleRes = R.string.main_activity),
         SettingsSearchItem("theme.theme_config_nav_icons", SettingsSearchPage.Theme, R.string.theme_config_nav_icons, groupIndex = 0, groupTitleRes = R.string.main_activity),

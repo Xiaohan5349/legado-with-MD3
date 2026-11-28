@@ -27,6 +27,9 @@ import io.legado.app.ui.widget.components.card.NormalCard
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
+import androidx.compose.material3.MaterialTheme
+import io.legado.app.ui.theme.AnimePop
+import io.legado.app.ui.theme.ParallelogramShape
 
 @Composable
 fun ToggleChip(
@@ -114,12 +117,28 @@ fun ToggleChip(
                 }
             }
         }
-        ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui -> {
+        ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui, ComposeEngine.AnimePop -> {
+            val animePop = composeEngine == ComposeEngine.AnimePop
             FilterChip(
                 selected = selected,
                 onClick = onToggle,
                 modifier = modifier,
                 enabled = enabled,
+                // Anime Pop：斜切形状 + 墨线，选中时主色容器底
+                shape = if (animePop) AnimePopChipShape else FilterChipDefaults.shape,
+                colors = if (animePop) FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ) else FilterChipDefaults.filterChipColors(),
+                border = if (animePop) FilterChipDefaults.filterChipBorder(
+                    enabled = enabled,
+                    selected = selected,
+                    borderColor = AnimePop.ink,
+                    selectedBorderColor = AnimePop.edge(MaterialTheme.colorScheme.primary),
+                    borderWidth = AnimePop.OutlineWidth,
+                    selectedBorderWidth = AnimePop.OutlineWidth,
+                ) else FilterChipDefaults.filterChipBorder(enabled = enabled, selected = selected),
                 label = { Text(label) },
                 leadingIcon = if (selected) {
                     {
@@ -134,6 +153,8 @@ fun ToggleChip(
         }
     }
 }
+
+private val AnimePopChipShape = ParallelogramShape(6.dp)
 
 /** 禁用态内容透明度：与系列按钮（SeriesButton）的 disabledContentColor 同一口径。 */
 private const val DISABLED_ALPHA = 0.38f

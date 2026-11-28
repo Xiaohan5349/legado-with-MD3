@@ -66,6 +66,8 @@ import top.yukonga.miuix.kmp.glass.GlassDropdownPopup
 import top.yukonga.miuix.kmp.glass.GlassPopupAnchor
 import top.yukonga.miuix.kmp.glass.GlassTransformPopup
 import top.yukonga.miuix.kmp.window.WindowListPopup
+import androidx.compose.foundation.BorderStroke
+import io.legado.app.ui.theme.AnimePop
 
 internal val LocalUseWindowPopupForMochiMenu = staticCompositionLocalOf { false }
 
@@ -210,20 +212,26 @@ fun RoundDropdownMenu(
                 CouiMenuDefaults.style().colors.container
             } else LegadoTheme.colorScheme.surfaceContainerLow
 
+            val isAnimePop = LegadoTheme.composeEngine == ComposeEngine.AnimePop
+            // 在 DropdownMenu 外读取：菜单内容所在的主题会被下面的 MaterialExpressiveTheme 重置
+            val outerTypography = MaterialTheme.typography
+            val outerShapes = MaterialTheme.shapes
             DropdownMenu(
                 expanded = expanded,
                 onDismissRequest = onDismissRequest,
                 modifier = modifier,
                 shape = shape,
                 shadowElevation = shadowElevation,
-                containerColor = popupContainerColor
+                containerColor = popupContainerColor,
+                // Anime Pop：菜单加墨线
+                border = if (isAnimePop) BorderStroke(AnimePop.OutlineWidth, AnimePop.ink) else null,
             ) {
                 ProvideAppDensity {
                     MaterialExpressiveTheme(
                         colorScheme = colorScheme,
-                        typography = Typography(),
+                        typography = if (isAnimePop) outerTypography else Typography(),
                         motionScheme = MotionScheme.expressive(),
-                        shapes = Shapes()
+                        shapes = if (isAnimePop) outerShapes else Shapes()
                     ) {
                         Column(
                             verticalArrangement = Arrangement.spacedBy(verticalSpacing)
@@ -294,26 +302,32 @@ fun RoundDropdownMenuLazy(
                 }
             }
         }
-        ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Coui -> {
+        ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Coui, ComposeEngine.AnimePop -> {
             val colorScheme = rememberOpaqueColorScheme()
             val popupContainerColor = if (LegadoTheme.composeEngine == ComposeEngine.Coui) {
                 CouiMenuDefaults.style().colors.container
             } else LegadoTheme.colorScheme.surfaceContainerLow
 
+            val isAnimePop = LegadoTheme.composeEngine == ComposeEngine.AnimePop
+            // 在 DropdownMenu 外读取：菜单内容所在的主题会被下面的 MaterialExpressiveTheme 重置
+            val outerTypography = MaterialTheme.typography
+            val outerShapes = MaterialTheme.shapes
             DropdownMenu(
                 expanded = expanded,
                 onDismissRequest = onDismissRequest,
                 modifier = modifier,
                 shape = shape,
                 shadowElevation = shadowElevation,
-                containerColor = popupContainerColor
+                containerColor = popupContainerColor,
+                // Anime Pop：菜单加墨线
+                border = if (isAnimePop) BorderStroke(AnimePop.OutlineWidth, AnimePop.ink) else null,
             ) {
                 ProvideAppDensity {
                     MaterialExpressiveTheme(
                         colorScheme = colorScheme,
-                        typography = Typography(),
+                        typography = if (isAnimePop) outerTypography else Typography(),
                         motionScheme = MotionScheme.expressive(),
-                        shapes = Shapes()
+                        shapes = if (isAnimePop) outerShapes else Shapes()
                     ) {
                         LazyMenuViewport(menuWidth, viewportHeight) {
                             LazyColumn(verticalArrangement = Arrangement.spacedBy(verticalSpacing)) {

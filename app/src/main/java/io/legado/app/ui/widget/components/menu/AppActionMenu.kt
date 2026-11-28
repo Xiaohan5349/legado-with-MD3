@@ -159,7 +159,7 @@ fun AppActionMenu(
             MiuixActions(groups, onAction, modifier, enabled, trigger)
         }
 
-        ComposeEngine.Oxygen, ComposeEngine.Material -> LegacyActions(
+        ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.AnimePop -> LegacyActions(
             groups, onAction, modifier, enabled, anchor, title, triggerShape,
             embeddedExpanded, onDismissRequest, trigger,
         )

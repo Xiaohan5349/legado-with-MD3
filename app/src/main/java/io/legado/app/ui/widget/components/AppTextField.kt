@@ -39,6 +39,11 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.basic.InputField as MiuixSearchBarInputField
 import top.yukonga.miuix.kmp.basic.TextField as MiuixTextField
 import top.yukonga.miuix.kmp.basic.TextFieldDefaults as MiuixTextFieldDefaults
+import androidx.compose.foundation.border
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextFieldColors
+import io.legado.app.ui.theme.AnimePop
+import io.legado.app.ui.theme.isAnimePopEngine
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -162,7 +167,7 @@ fun AppTextField(
                 interactionSource = interactionSource
             )
         }
-        ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui -> {
+        ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui, ComposeEngine.AnimePop -> {
             val resolvedContentPadding =
                 contentPadding ?: if (label == null || labelPosition is TextFieldLabelPosition.Above) {
                     TextFieldDefaults.contentPaddingWithoutLabel()
@@ -186,7 +191,7 @@ fun AppTextField(
 
             TextField(
                 state = state,
-                modifier = modifier,
+                modifier = modifier.animePopFieldFrame(backgroundColor),
                 enabled = enabled,
                 readOnly = readOnly,
                 labelPosition = labelPosition,
@@ -205,8 +210,8 @@ fun AppTextField(
                 lineLimits = lineLimits,
                 onTextLayout = onTextLayout,
                 scrollState = scrollState,
-                shape = shape,
-                colors = resolvedColors,
+                shape = if (isAnimePopEngine) MaterialTheme.shapes.small else shape,
+                colors = if (isAnimePopEngine) resolvedColors.withoutIndicator() else resolvedColors,
                 contentPadding = resolvedContentPadding,
                 interactionSource = interactionSource
             )
@@ -327,7 +332,7 @@ fun AppTextField(
                 interactionSource = interactionSource
             )
         }
-        ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui -> {
+        ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui, ComposeEngine.AnimePop -> {
             val resolvedColors = if (backgroundColor != Color.Unspecified) {
                 TextFieldDefaults.colors(
                     focusedContainerColor = backgroundColor,
@@ -345,7 +350,7 @@ fun AppTextField(
             TextField(
                 value = value,
                 onValueChange = onValueChange,
-                modifier = modifier,
+                modifier = modifier.animePopFieldFrame(backgroundColor),
                 enabled = enabled,
                 readOnly = readOnly,
                 label = label?.let { { AppText(it) } },
@@ -362,8 +367,8 @@ fun AppTextField(
                 singleLine = singleLine,
                 maxLines = maxLines,
                 minLines = minLines,
-                shape = shape,
-                colors = resolvedColors,
+                shape = if (isAnimePopEngine) MaterialTheme.shapes.small else shape,
+                colors = if (isAnimePopEngine) resolvedColors.withoutIndicator() else resolvedColors,
                 interactionSource = interactionSource
             )
         }
@@ -635,3 +640,18 @@ private fun Modifier.oxygenInputSemantics(isError: Boolean): Modifier {
 private fun appTextFieldShape(): Shape =
     if (LegadoTheme.composeEngine == ComposeEngine.Oxygen) io.oxygenx.ui.basic.TextFieldDefaults.shape
     else TextFieldDefaults.shape
+
+/** Anime Pop：输入框加 2dp 墨线（透明背景的输入框嵌在别的容器里，不加）。 */
+@Composable
+private fun Modifier.animePopFieldFrame(backgroundColor: Color): Modifier =
+    if (isAnimePopEngine && backgroundColor != Color.Transparent) {
+        border(AnimePop.OutlineWidth, AnimePop.ink, MaterialTheme.shapes.small)
+    } else this
+
+/** Anime Pop 用墨线框代替底部下划线。 */
+private fun TextFieldColors.withoutIndicator(): TextFieldColors = copy(
+    focusedIndicatorColor = Color.Transparent,
+    unfocusedIndicatorColor = Color.Transparent,
+    disabledIndicatorColor = Color.Transparent,
+    errorIndicatorColor = Color.Transparent,
+)

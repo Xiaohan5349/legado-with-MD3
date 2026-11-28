@@ -51,7 +51,7 @@ fun AppRadioButton(
                 enabled = enabled,
             )
         }
-        ComposeEngine.Material, ComposeEngine.Mochi -> {
+        ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.AnimePop -> {
             RadioButton(
                 selected = selected,
                 onClick = onClick,

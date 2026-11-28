@@ -53,7 +53,8 @@ fun SettingsSearchRouteScreen(
     val hasProgressiveBlurSetting = when (LegadoTheme.composeEngine) {
         ComposeEngine.Material -> true
         ComposeEngine.Miuix -> Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-        ComposeEngine.Oxygen, ComposeEngine.Mochi, ComposeEngine.Coui -> false
+        // Anime Pop 的设置页不渲染模糊分组（haze 只对 Material 生效），搜索里也不能出现
+        ComposeEngine.Oxygen, ComposeEngine.Mochi, ComposeEngine.Coui, ComposeEngine.AnimePop -> false
     }
     // 按当前配置解析文案，并在主题能力变化时更新可搜索条目。
     val index = remember(resources, configuration, hasProgressiveBlurSetting) {

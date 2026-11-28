@@ -55,7 +55,7 @@ fun AppSlider(
                 value, onValueChange, sliderModifier, enabled, valueRange, steps, onValueChangeFinished
             )
         }
-        ComposeEngine.Material -> {
+        ComposeEngine.Material, ComposeEngine.AnimePop -> {
             Slider(
                 value = value,
                 onValueChange = onValueChange,

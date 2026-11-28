@@ -39,6 +39,7 @@ import io.legado.app.ui.widget.components.text.AnimatedTextLine
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.basic.TopAppBar as MiuixTopAppBar
+import io.legado.app.ui.theme.animePopTitleStyle
 
 @OptIn(
     ExperimentalMaterial3Api::class,
@@ -162,6 +163,7 @@ fun GlassMediumFlexibleTopAppBar(
                     AdaptiveAnimatedText(
                         text = title,
                         useCharMode = useCharMode,
+                        style = animePopTitleStyle(),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -188,6 +190,7 @@ fun GlassMediumFlexibleTopAppBar(
                         AdaptiveAnimatedText(
                             text = title,
                             useCharMode = useCharMode,
+                            style = animePopTitleStyle(),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )

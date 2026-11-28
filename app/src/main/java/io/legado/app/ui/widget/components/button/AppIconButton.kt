@@ -62,7 +62,7 @@ fun AppIconButton(
                 content = content
             )
         }
-        ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui -> {
+        ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui, ComposeEngine.AnimePop -> {
             IconButton(
                 onClick = onClick,
                 modifier = modifier,

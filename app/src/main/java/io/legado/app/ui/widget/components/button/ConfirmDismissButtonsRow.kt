@@ -30,7 +30,7 @@ fun ConfirmDismissButtonsRow(
             ComposeEngine.Miuix -> {
                 Arrangement.spacedBy(12.dp)
             }
-            ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui -> {
+            ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui, ComposeEngine.AnimePop -> {
                 Arrangement.spacedBy(12.dp, Alignment.End)
             }
         }
@@ -41,7 +41,7 @@ fun ConfirmDismissButtonsRow(
                 ComposeEngine.Miuix -> {
                     Modifier.weight(1f)
                 }
-                ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui -> {
+                ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui, ComposeEngine.AnimePop -> {
                     Modifier.widthIn(min = 88.dp)
                 }
             },
@@ -54,7 +54,7 @@ fun ConfirmDismissButtonsRow(
                 ComposeEngine.Miuix -> {
                     Modifier.weight(1f)
                 }
-                ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui -> {
+                ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui, ComposeEngine.AnimePop -> {
                     Modifier.widthIn(min = 88.dp)
                 }
             },

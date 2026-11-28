@@ -22,11 +22,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import com.itos.coui.backdrop.couiBackdrop
 import com.itos.coui.backdrop.rememberCouiBackdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
@@ -34,9 +32,10 @@ import com.kyant.backdrop.backdrops.rememberCombinedBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
-import io.legado.app.domain.model.settings.hasBackgroundImage
 import io.legado.app.ui.theme.ComposeEngine
+import io.legado.app.ui.theme.AppWallpaperLayer
 import io.legado.app.ui.theme.LegadoTheme
+import io.legado.app.ui.theme.rememberAppWallpaper
 import io.legado.app.ui.theme.LocalAppUiConfiguration
 import io.legado.app.ui.theme.LocalHasMiuixPopupHost
 import io.legado.app.ui.theme.LocalHazeState
@@ -60,6 +59,7 @@ import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop as rememberMiuixLayerBac
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.basic.FabPosition as MiuixFabPosition
 import top.yukonga.miuix.kmp.basic.Scaffold as MiuixScaffold
+import io.legado.app.ui.theme.animePopHalftone
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -97,7 +97,7 @@ fun AppScaffold(
     val isDark = LegadoTheme.isDark
     val configuration = LocalAppUiConfiguration.current
     val themeSettings = configuration.theme
-    val hasImageBg = themeSettings.hasBackgroundImage(isDark)
+    val hasImageBg = rememberAppWallpaper(isDark) != null
     val composeEngine = LegadoTheme.composeEngine
     val hasBars = topBar != null || bottomBar != null
     val hazeState = if (composeEngine == ComposeEngine.Material && hasBars && themeSettings.enableBlur) {
@@ -251,7 +251,7 @@ fun AppScaffold(
                 }
             }
 
-            ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui -> {
+            ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui, ComposeEngine.AnimePop -> {
                 Box(modifier = modifier.fillMaxSize()) {
                     if (mochiBackdrop == null && !mochiScrollBlur && couiBackdrop == null) {
                         Box(
@@ -305,6 +305,14 @@ fun AppScaffold(
                         val scaffoldPadding = couiTopBarHost?.scrollBehavior?.state
                             ?.contentPadding(paddingValues, density) ?: paddingValues
                         Box(modifier = Modifier.fillMaxSize()) {
+                            if (composeEngine == ComposeEngine.AnimePop) {
+                                // Anime Pop：左上角渐隐网点，画在底色/壁纸之上、正文之下（纯装饰）
+                                Box(
+                                    Modifier
+                                        .fillMaxSize()
+                                        .animePopHalftone(LegadoTheme.colorScheme.primary.copy(alpha = 0.22f))
+                                )
+                            }
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()
@@ -361,40 +369,13 @@ private fun BackgroundImageContent(
     isDark: Boolean,
     hazeState: HazeState?
 ) {
-    val themeSettings = LocalAppUiConfiguration.current.theme
-    val hasImageBg = themeSettings.hasBackgroundImage(isDark)
-    val bgImagePath = if (isDark) {
-        themeSettings.backgroundImageDark
-    } else {
-        themeSettings.backgroundImageLight
-    }
-    val blur = if (isDark) {
-        themeSettings.backgroundImageDarkBlurring
-    } else {
-        themeSettings.backgroundImageBlurring
-    }
-
-    if (hasImageBg && !bgImagePath.isNullOrBlank()) {
-        if (hazeState != null) {
-            AsyncImage(
-                model = bgImagePath,
-                contentDescription = null,
-                imageLoader = org.koin.compose.koinInject(),
-                modifier = Modifier
-                    .fillMaxSize()
-                    .hazeSource(hazeState),
-                contentScale = ContentScale.Crop
-            )
+    val wallpaper = rememberAppWallpaper(isDark) ?: return
+    AppWallpaperLayer(
+        wallpaper = wallpaper,
+        modifier = if (hazeState != null) {
+            Modifier.hazeSource(hazeState)
         } else {
-            AsyncImage(
-                model = bgImagePath,
-                contentDescription = null,
-                imageLoader = org.koin.compose.koinInject(),
-                modifier = Modifier
-                    .fillMaxSize()
-                    .blur(blur.dp),
-                contentScale = ContentScale.Crop
-            )
-        }
-    }
+            Modifier.blur(wallpaper.blurDp.dp)
+        },
+    )
 }

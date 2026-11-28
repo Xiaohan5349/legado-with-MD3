@@ -24,7 +24,7 @@ fun AdaptiveTitle(
                 color = MiuixTheme.colorScheme.onBackgroundVariant,
             )
         }
-        ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui -> {
+        ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui, ComposeEngine.AnimePop -> {
             Text(
                 text = text,
                 style = LegadoTheme.typography.labelLarge,

@@ -24,6 +24,7 @@ import io.legado.app.ui.widget.components.AppContainerBackgroundType
 import io.legado.app.ui.widget.components.appContainerBackground
 import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
 import ui.feice.mochi.shape.MochiRoundedRectangle
+import io.legado.app.ui.theme.AnimePop
 
 /** 紧凑方卡（TinySettingItem 等）的圆角，卡片与菜单触发的裁剪形状共用。 */
 val CompactCardCornerRadius: Dp = 12.dp
@@ -118,7 +119,10 @@ private fun BaseCard(
                 ?: LegadoTheme.colorScheme.outlineVariant
         )
     } else {
-        border
+        // Anime Pop：卡片默认带 2dp 墨线（样张里列表每一行都是描边卡片）；调用方给了边框或卡片透明时不加
+        border ?: if (LegadoTheme.composeEngine == ComposeEngine.AnimePop && !isTransparent) {
+            BorderStroke(AnimePop.OutlineWidth, AnimePop.ink)
+        } else null
     }
     val clickableModifier = if (onClick != null || onLongClick != null) {
         modifier

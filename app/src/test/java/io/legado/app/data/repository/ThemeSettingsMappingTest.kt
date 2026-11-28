@@ -27,18 +27,18 @@ class ThemeSettingsMappingTest {
     }
 
     @Test
-    fun `Theme gateway 持久化边界固定为 74 键`() {
+    fun `Theme gateway 持久化边界固定为 75 键`() {
         val actualKeys = ThemeSettings().toGatewayPrefMap().keys
         val expectedKeys = ThemeSettings().expectedGatewayPrefMap().keys
 
-        assertEquals(74, actualKeys.size)
+        assertEquals(75, actualKeys.size)
         assertEquals(expectedKeys, actualKeys)
         assertFalse(PreferKey.customMode in actualKeys)
         assertFalse(PreferKey.bookInfoInputColor in actualKeys)
     }
 
     @Test
-    fun `Theme gateway 74 键写读映射逐字段对应`() {
+    fun `Theme gateway 75 键写读映射逐字段对应`() {
         themeMappingSamples().forEach { expected ->
             assertEquals(expected.expectedGatewayPrefMap(), expected.toGatewayPrefMap())
             assertEquals(
@@ -201,6 +201,7 @@ private fun themeMappingSamples(): List<ThemeSettings> {
         backgroundImageDark = "dark-background",
         backgroundImageBlurring = 124,
         backgroundImageDarkBlurring = 125,
+        useEngineDefaultWallpaper = false,
         largeContainerBackgroundImageLight = "large-container-light",
         largeContainerBackgroundImageDark = "large-container-dark",
         itemBackgroundImageLight = "item-light",
@@ -299,6 +300,7 @@ private fun ThemeSettings.expectedGatewayPrefMap(): Map<String, Any?> = mapOf(
     PreferKey.bgImageN to backgroundImageDark,
     PreferKey.bgImageBlurring to backgroundImageBlurring,
     PreferKey.bgImageNBlurring to backgroundImageDarkBlurring,
+    PreferKey.useEngineDefaultWallpaper to useEngineDefaultWallpaper,
     PreferKey.largeContainerBackgroundImageLight to largeContainerBackgroundImageLight,
     PreferKey.largeContainerBackgroundImageDark to largeContainerBackgroundImageDark,
     PreferKey.itemBackgroundImageLight to itemBackgroundImageLight,

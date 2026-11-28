@@ -13,6 +13,7 @@ enum class AppThemeMode {
     Yuuka,
     Phoebe,
     Mujika,
+    AnimePop,
     Custom,
     Transparent
 }

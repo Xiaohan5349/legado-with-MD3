@@ -61,7 +61,7 @@ fun AppVerticalSlider(
                     onValueChangeFinished = onValueChangeFinished,
                 )
             }
-            ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui -> {
+            ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.Mochi, ComposeEngine.Coui, ComposeEngine.AnimePop -> {
                 M3Slider(
                     value = value,
                     onValueChange = onValueChange,

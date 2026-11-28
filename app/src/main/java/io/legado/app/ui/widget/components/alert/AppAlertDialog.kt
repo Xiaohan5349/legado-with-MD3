@@ -54,6 +54,8 @@ import top.yukonga.miuix.kmp.glass.GlassDialogButton
 import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.window.WindowDialog
+import androidx.compose.material3.MaterialTheme
+import io.legado.app.ui.theme.animePopFrame
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -245,11 +247,16 @@ fun AppAlertDialog(
                 }
             }
         }
-        ComposeEngine.Material -> {
+        ComposeEngine.Material, ComposeEngine.AnimePop -> {
             if (show) {
+                val animePopShape = MaterialTheme.shapes.large
                 AlertDialog(
                     onDismissRequest = onDismissRequest,
-                    modifier = modifier,
+                    // Anime Pop：大圆角 + 白边墨线
+                    modifier = if (LegadoTheme.composeEngine == ComposeEngine.AnimePop) {
+                        modifier.animePopFrame(animePopShape)
+                    } else modifier,
+                    shape = if (LegadoTheme.composeEngine == ComposeEngine.AnimePop) animePopShape else AlertDialogDefaults.shape,
                     containerColor = LegadoTheme.colorScheme.surfaceContainer,
                     iconContentColor = LegadoTheme.colorScheme.primary,
                     titleContentColor = LegadoTheme.colorScheme.onSurface,

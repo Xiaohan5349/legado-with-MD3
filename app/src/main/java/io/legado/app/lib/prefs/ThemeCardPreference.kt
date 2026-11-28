@@ -139,7 +139,8 @@ class ThemeCardPreference(context: Context, attrs: AttributeSet) : Preference(co
         "13" to R.style.AppTheme_Transparent)
 
     private fun getThemeColors(value: String): List<Int> {
-        val themeResId = themeResIdMap[value] ?: return listOf(Color.GRAY, Color.GRAY, Color.GRAY, Color.GRAY)
+        // 没有对应 XML 样式的配色（如「番剧」）给满 8 个灰色，调用方按下标 0..7 读取
+        val themeResId = themeResIdMap[value] ?: return List(8) { Color.GRAY }
 
         val themedContext = ContextThemeWrapper(context, themeResId)
         val attrs = intArrayOf(

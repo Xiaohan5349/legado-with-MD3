@@ -77,6 +77,8 @@ import io.legado.app.ui.widget.components.text.AppText
 import io.legado.app.utils.HtmlFormatter
 import io.legado.app.utils.toTimeAgo
 import kotlinx.collections.immutable.ImmutableList
+import io.legado.app.ui.theme.animePopFrame
+import io.legado.app.ui.theme.isAnimePopEngine
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -296,7 +298,13 @@ private fun BookshelfItemCover(
     immersive: Boolean = false,
     overlay: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit = {},
 ) {
-    val shape = if (immersive) RectangleShape else RoundedCornerShape(4.dp)
+    // Anime Pop：封面加大圆角 + 白边墨线（沉浸网格保持无圆角无边框）
+    val animePop = isAnimePopEngine && !immersive
+    val shape = when {
+        immersive -> RectangleShape
+        animePop -> RoundedCornerShape(10.dp)
+        else -> RoundedCornerShape(4.dp)
+    }
     Box(
         modifier = Modifier
             .padding(if (immersive) 0.dp else BookshelfCoverInnerInset)
@@ -304,6 +312,7 @@ private fun BookshelfItemCover(
             .aspectRatio(5f / 7f)
             .then(if (coverShadow) Modifier.shadow(4.dp, shape) else Modifier)
             .clip(shape)
+            .then(if (animePop) Modifier.animePopFrame(shape) else Modifier)
     ) {
         cover(Modifier.fillMaxSize())
         overlay()

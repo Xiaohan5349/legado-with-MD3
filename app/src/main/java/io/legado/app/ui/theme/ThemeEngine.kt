@@ -14,6 +14,7 @@ import io.legado.app.ui.theme.colorScheme.ElinkColorScheme
 import io.legado.app.ui.theme.colorScheme.GRColorScheme
 import io.legado.app.ui.theme.colorScheme.KoharuColorScheme
 import io.legado.app.ui.theme.colorScheme.LemonColorScheme
+import io.legado.app.ui.theme.colorScheme.AnimePopColorScheme
 import io.legado.app.ui.theme.colorScheme.MujikaColorScheme
 import io.legado.app.ui.theme.colorScheme.PhoebeColorScheme
 import io.legado.app.ui.theme.colorScheme.SoraColorScheme
@@ -35,6 +36,7 @@ object ThemeEngine {
         AppThemeMode.Yuuka to YuukaColorScheme,
         AppThemeMode.Phoebe to PhoebeColorScheme,
         AppThemeMode.Mujika to MujikaColorScheme,
+        AppThemeMode.AnimePop to AnimePopColorScheme,
         AppThemeMode.Transparent to TransparentColorScheme,
     )
 

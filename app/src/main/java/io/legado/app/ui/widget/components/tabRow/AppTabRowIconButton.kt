@@ -100,7 +100,7 @@ fun AppTabRowIconButton(
             }
             return
         }
-        ComposeEngine.Oxygen, ComposeEngine.Material -> Unit
+        ComposeEngine.Oxygen, ComposeEngine.Material, ComposeEngine.AnimePop -> Unit
     }
     if (checked == null) {
         SmallOutlinedButton(onClick, buttonModifier, icon = icon, contentDescription = contentDescription)
