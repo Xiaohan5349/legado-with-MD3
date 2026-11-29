@@ -26,6 +26,9 @@ interface ReadStyleGateway {
     fun clearMissingTextFont()
     fun applyPreset(index: Int): Boolean
     fun addStyle(): Int
+
+    /** 按配色预设下标批量新建样式（每份 = 当前排版 + 预设配色与名字）；返回最后一份的下标，没建成返回 -1。 */
+    fun addStylesFromPresets(presetIndices: List<Int>): Int
     fun deleteCurrentStyle(): Boolean
 
     /** 在自建样式区（内置预设那几份之外）内重排；返回是否真的移动了。 */

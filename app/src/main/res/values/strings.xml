@@ -1806,6 +1806,8 @@
     <string name="theme_list_layout_grid">Grid layout</string>
     <string name="theme_list_layout_list">Flow layout</string>
     <string name="theme_list_add_theme">New theme</string>
+    <string name="theme_list_add_from_presets">Add from presets</string>
+    <string name="theme_list_add_from_presets_confirm">Add %d</string>
     <string name="theme_list_import_as_new">Import as new</string>
     <string name="theme_list_tab_bg">Background</string>
     <string name="theme_list_title">Reading theme</string>

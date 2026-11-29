@@ -119,6 +119,12 @@ class ReadStyleDelegate(
         host.applyConfigUpdate(ConfigUpdate.StyleSelect(readStyleGateway.addStyle()))
     }
 
+    /** 和 [addStyle] 一样建完即选中：批量时选中最后建的那份。一份都没建成就什么都不动。 */
+    fun addStylesFromPresets(presetIndices: List<Int>) {
+        val lastIndex = readStyleGateway.addStylesFromPresets(presetIndices)
+        if (lastIndex >= 0) host.applyConfigUpdate(ConfigUpdate.StyleSelect(lastIndex))
+    }
+
     /**
      * 删除"当前正在编辑/正在使用"的那份样式。返回是否真的删了。
      *

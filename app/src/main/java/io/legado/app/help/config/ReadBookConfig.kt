@@ -999,6 +999,10 @@ object ReadBookConfig {
             darkStatusIconNight = preset.darkStatusIconNight,
         )
 
+        /** 从配色预设新建样式：复刻当前排版（同 [asNewStyle]），套上预设的配色与名字。 */
+        fun asPresetStyle(preset: Config): Config =
+            asNewStyle().withPresetColors(preset).copy(name = preset.name)
+
         /**
          * 复刻排版做"新样式"：把**背景整组**清回默认（背景图/背景色/背景透明度/状态栏明暗
          * ⇒ 纯色、默认底色），名字清空留给用户起；其余（字体、字号、间距、标题、页眉页脚、

@@ -1494,6 +1494,7 @@ class ReadBookViewModel(
             is ReadBookIntent.ShareReadStyleConfigs -> styleDelegate.shareStyles(intent.indices)
             is ReadBookIntent.SaveReadStyleConfig -> styleDelegate.saveCurrentStyle()
             is ReadBookIntent.AddReadStyleConfig -> styleDelegate.addStyle()
+            is ReadBookIntent.AddReadStylesFromPresets -> styleDelegate.addStylesFromPresets(intent.presetIndices)
             is ReadBookIntent.DeleteCurrentReadStyleConfig ->
                 if (styleDelegate.deleteCurrentStyle()) dismissActiveSheet()
             is ReadBookIntent.ApplyPresetTheme -> styleDelegate.applyPresetTheme(intent.presetIndex)

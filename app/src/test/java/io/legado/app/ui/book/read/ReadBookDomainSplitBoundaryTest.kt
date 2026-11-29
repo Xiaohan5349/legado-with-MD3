@@ -117,7 +117,10 @@ class ReadBookDomainSplitBoundaryTest {
      * 行数只作粗棘轮：散落在 VM 的域内状态比总行数更能说明边界是否干净，各域另受
      * `域状态不回流进 ReadBookViewModel` 守卫约束。
      *
-     * 当前上限 2776：由 2770 放宽 6 行，全是新增「书源失败恢复」的接线，实现已摘进
+     * 当前上限 2777：由 2776 放宽 1 行，是阅读主题「从预设添加」（批量建主题）的意图入口
+     * `AddReadStylesFromPresets` 一行转发；建样式本体在 `ReadStyleDelegate.addStylesFromPresets`
+     * 与 `ReadBookStyleConfigRepository.addStylesFromPresets`，不占 VM 行。
+     * 回溯（上一档 2776）：由 2770 放宽 6 行，全是新增「书源失败恢复」的接线，实现已摘进
      * `ReadBookLoadDelegate`（`dismissSourceFailure` / `retrySourceFailure`，按失败阶段决定
      * 重载本章还是重新开书），VM 只剩：三个意图分支一行转发（打开登录、关闭、重试，+3）、
      * Host 的 `hideSourceFailure` 立即收起弹窗（+2 含空行，`_uiState` 只有 VM 能碰，不立即收起
@@ -186,14 +189,14 @@ class ReadBookDomainSplitBoundaryTest {
      * （TocViewModel 自持 flow）。
      */
     @Test
-    fun `ReadBookViewModel 不超过 2776 行`() {
+    fun `ReadBookViewModel 不超过 2777 行`() {
         val lineCount = mainSourceFile("io/legado/app/ui/book/read/ReadBookViewModel.kt")
             .readLines().size
         assertTrue(
-            "ReadBookViewModel 涨到了 $lineCount 行，超过上限 2776。\n" +
+            "ReadBookViewModel 涨到了 $lineCount 行，超过上限 2777。\n" +
                 "新功能请摘成 io/legado/app/ui/book/read/ 下的 XxxDelegate，" +
                 "并在本测试的 DOMAINS 里加一条边界。",
-            lineCount <= 2776,
+            lineCount <= 2777,
         )
     }
 

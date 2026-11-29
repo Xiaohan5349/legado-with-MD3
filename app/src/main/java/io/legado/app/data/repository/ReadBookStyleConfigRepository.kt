@@ -103,6 +103,17 @@ class ReadBookStyleConfigRepository(
         return index
     }
 
+    override fun addStylesFromPresets(presetIndices: List<Int>): Int {
+        val base = ReadBookConfig.getExportConfig()
+        val presets = DefaultData.readColorPresets
+        var lastIndex = -1
+        presetIndices.distinct().sorted().mapNotNull(presets::getOrNull).forEach { preset ->
+            lastIndex = configStore.addConfig(base.asPresetStyle(preset))
+        }
+        if (lastIndex >= 0) save()
+        return lastIndex
+    }
+
     override fun deleteCurrentStyle(): Boolean {
         val deletedConfigName = ReadBookConfig.durConfig.name
         val removedIndex = ReadBookConfig.styleSelect

@@ -51,4 +51,36 @@ class ReadConfigPresetColorsTest {
         assertEquals("/sdcard/fonts/x.ttf", result["textFont"].asString)
         assertEquals("#FAFAFA", result["bgStrEInk"].asString)
     }
+
+    @Test
+    fun `从预设新建样式：名字和配色取预设，排版沿用当前，背景图清回纯色`() {
+        val current = ReadBookConfig.Config(
+            name = "我的样式",
+            textSize = 20,
+            paragraphSpacing = 9,
+            paddingLeft = 20,
+            textFont = "/sdcard/fonts/x.ttf",
+            bgType = 2,
+            bgStr = "/sdcard/bg/my.jpg",
+            bgAlpha = 60,
+        )
+        val preset = gson.fromJson(
+            """{"name":"多看·青瓷","bgStr":"#D2E2D6","bgType":0,"textColor":"#24332A",
+               "bgStrNight":"#18191B","bgTypeNight":0,"textColorNight":"#A9A9A9"}""",
+            ReadBookConfig.Config::class.java,
+        )
+
+        val result = json(current.asPresetStyle(preset))
+
+        assertEquals("多看·青瓷", result["name"].asString)
+        assertEquals("#D2E2D6", result["bgStr"].asString)
+        assertEquals(0, result["bgType"].asInt)
+        assertEquals("#24332A", result["textColor"].asString)
+        assertEquals("#A9A9A9", result["textColorNight"].asString)
+        assertEquals(100, result["bgAlpha"].asInt)
+        assertEquals(20, result["textSize"].asInt)
+        assertEquals(9, result["paragraphSpacing"].asInt)
+        assertEquals(20, result["paddingLeft"].asInt)
+        assertEquals("/sdcard/fonts/x.ttf", result["textFont"].asString)
+    }
 }

@@ -820,6 +820,8 @@ sealed interface ReadBookIntent {
     data class ShareReadStyleConfigs(val indices: List<Int>) : ReadBookIntent
     data object SaveReadStyleConfig : ReadBookIntent
     data object AddReadStyleConfig : ReadBookIntent
+    /** 按勾选的配色预设（`readColorPresets.json` 下标）一次新建多个主题。 */
+    data class AddReadStylesFromPresets(val presetIndices: List<Int>) : ReadBookIntent
     /** 阅读主题弹窗（背景网格）的列数，2..6；持久化到阅读设置 DataStore。 */
     data class SetThemeGridColumns(val columns: Int) : ReadBookIntent
     data object DeleteCurrentReadStyleConfig : ReadBookIntent

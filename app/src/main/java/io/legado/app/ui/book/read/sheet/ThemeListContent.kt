@@ -157,6 +157,7 @@ fun ThemeListContent(
     var themeMenuWidth by remember { mutableStateOf(0.dp) }
     val menuDensity = LocalDensity.current
     var manageMode by remember { mutableStateOf(false) }
+    var showPresetPicker by remember { mutableStateOf(false) }
     // 布局切换：本次打开有效（不持久化 —— 新加偏好会碰架构守卫的基线）
     var flowMode by remember { mutableStateOf(false) }
     val selectedIds = remember { mutableStateListOf<String>() }
@@ -357,6 +358,13 @@ fun ThemeListContent(
                                     dismiss()
                                     // 和底部 [+] 完全同一个入口
                                     onIntent(ReadBookIntent.AddReadStyleConfig)
+                                },
+                            )
+                            RoundDropdownMenuItem(
+                                text = stringResource(R.string.theme_list_add_from_presets),
+                                onClick = {
+                                    dismiss()
+                                    showPresetPicker = true
                                 },
                             )
                             RoundDropdownMenuItem(
@@ -764,6 +772,15 @@ fun ThemeListContent(
             },
             // 取消：什么都不做，选中保留
             onDismiss = { pendingDeleteIndices = null },
+        )
+
+        ReadColorPresetPickerDialog(
+            show = showPresetPicker,
+            onDismissRequest = { showPresetPicker = false },
+            onConfirm = { presetIndices ->
+                showPresetPicker = false
+                onIntent(ReadBookIntent.AddReadStylesFromPresets(presetIndices))
+            },
         )
     }
 }
