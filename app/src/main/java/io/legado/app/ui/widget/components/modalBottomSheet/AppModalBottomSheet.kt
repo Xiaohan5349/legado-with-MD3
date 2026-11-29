@@ -39,6 +39,8 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -199,16 +201,24 @@ fun AppModalBottomSheet(
         val registry = LocalMochiBackdropRegistry.current
         // 与 M3 / Miuix 一致：先按内容高度停靠，内容超过可用高度时停在全屏并让正文滚动。
         // Large 只作为可上拉的上限，初始停靠点始终是 FitContent。
-        val state = rememberMochiSheetState(
-            detents = listOf(MochiSheetDetent.FitContent, MochiSheetDetent.Large),
-        )
+        // 每次收完换一份新状态再开：键盘弹出时输入框被自动滚进视野，Mochi 把这段滚动当成拖面板，
+        // 置了内部的拖动标记却等不到松手来复位；沿用旧状态的话下次弹出动画以为还在拖，面板停在屏幕外打不开。
+        var sheetGeneration by remember { mutableIntStateOf(0) }
+        val state = key(sheetGeneration) {
+            rememberMochiSheetState(
+                detents = listOf(MochiSheetDetent.FitContent, MochiSheetDetent.Large),
+            )
+        }
         LaunchedEffect(state, show) {
             if (show) state.show() else state.hide()
         }
         CompositionLocalProvider(LocalMochiBackdrop provides backdrop) {
             MochiSheet(
                 state = state,
-                onDismiss = { if (show) onDismissRequest() },
+                onDismiss = {
+                    sheetGeneration++
+                    if (show) onDismissRequest()
+                },
                 color = sheetContainerColor,
                 hideNavigationBar = false,
             ) {
